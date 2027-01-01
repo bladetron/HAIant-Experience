@@ -347,6 +347,8 @@ body:has(.ffguest){overflow:auto;background:#f4f8f4;display:block;height:auto}
 .ffguest button{cursor:pointer}
 @media(max-width:940px){.ffgrid{grid-template-columns:minmax(0,1fr)}.ff .worktabs{overflow:auto}.ff .worktabs>*{white-space:nowrap}.ff .line{align-items:flex-start;gap:8px;flex-wrap:wrap}.ff .worktitle{display:block}.ffnotice{padding:16px}.fftop select{max-width:65%}}
 @media(max-width:560px){.ff input:not([type=checkbox]),.ff select,.ff textarea{font-size:16px}.ff .ffpair{grid-template-columns:minmax(0,1fr);gap:0}.ff .ffbar button,.ff .fftop button,.ff .primary{min-height:41px}.ffguest{margin:0 auto;padding:12px}.ff .worktabs{gap:14px}.ff .ffnotice .primary{width:100%}.ff .worktitle h1{font-size:23px}.ff .ffbar{gap:7px}.ffbar input{width:100%}.ff .ffrow{font-size:13px}}
+.talkbar{display:flex;align-items:center;gap:8px;padding:2px 0 8px;max-width:100%;font-size:13px;color:#497061}.talkbar .badge{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:48%}.talkbar .plain{margin-left:auto}.trpanel{max-width:100%;min-width:0;overflow-wrap:anywhere}.trpanel small{display:block;color:#60766d;margin:6px 0;line-height:1.55}.trpanel details{margin:12px 0;border-left:2px solid #d6e8de;padding-left:12px}.trpanel details p{font-size:14px;color:#566b60}.trpanel summary{font-weight:550}.trpanel .scroll{width:100%;overflow:auto}.trpanel .ffdiff{white-space:pre-wrap}.trpanel .ffbar{flex-wrap:wrap}.trpanel .ffbar .primary{white-space:normal;height:auto}.talkbar .badge svg{width:16px;height:16px}.trpanel .ffbar button{font-size:14px}.talkentry{color:#12624c;font-weight:600}.talkentry:hover{background:#eef6f0}
+@media(max-width:600px){.talkbar small{display:none}.talkbar .badge{max-width:58%}.trpanel .ffbar button{padding:6px 11px}.trpanel table{font-size:13px}.trpanel{font-size:15px}.trpanel p{line-height:1.65}}
 </style></head>
 <body spellcheck="false"><div id="app"><aside id="left" aria-label="项目与对话"></aside><div id="center"><header id="top"></header><main id="main"><noscript>请启用 JavaScript 后使用智然体。</noscript></main></div><aside id="right" aria-label="产物与浏览器"></aside><button id="mask" data-do="dismiss" aria-label="关闭侧栏"></button></div><dialog id="modal"></dialog><div id="deep" hidden><div><button id="back">返回智然体</button><span>独立案例内的会议草稿请在案例中单独导出</span></div><iframe title="水稻品比会完整案例" sandbox="allow-scripts allow-modals allow-downloads"></iframe></div><div id="msg" role="status"></div>
 <script>
@@ -611,6 +613,7 @@ function start(p=0){
 }
 function ask(s,forced=null){
  if(flight)return
+ if(s.trim()&&fieldFlow.talkAsk(s.trim()))return
  s=s.trim()
  if(!s)return
  if(s==='/'){openSkills();return}
@@ -628,9 +631,10 @@ function ask(s,forced=null){
 }
 
 function home(){
- return field+'<div class="start">'+seed+'<h1>今天，想研究什么？</h1>'+project()+compose()+suggest(prompts[sess.scope],true)+liveNote()+button('trialOpen',ico('Table2')+'核对我的试验表','trialentry')+fieldFlow.home()+'</div>'
+ return field+'<div class="start">'+seed+'<h1>今天，想研究什么？</h1>'+project()+compose()+suggest(prompts[sess.scope],true)+liveNote()+button('trialOpen',ico('Table2')+'核对我的试验表','trialentry')+button('ffTalkSample','用样表试聊','trialentry talkentry')+fieldFlow.home()+'</div>'
 }
 function turn(t,j){
+ if(t.trial)return fieldFlow.talkTurn(t,j)
  if(t.local)return localTurn(t,j)
  if(t.live)return liveTurn(t,j)
  let body='<div class="turn"><div class="mine">'+esc(t.q)+'</div><div class="agent">'+logo+'智然体 '+(t.i>=0?tag(skills[t.i])+'<small>'+profiles[t.model]+' · '+depths[t.depth]+' · 演示</small>':'')+'</div><div class="answer">'
@@ -654,6 +658,7 @@ function trialTable(){
 }
 function record(){return ['智然体 · 本页对话记录','合成数据，用于体验。',...sess.turns.map(t=>t.q+'\n'+(t.text||t.reason))].join('\n\n')}
 function render(){
+ if(tab===0&&sess.trialChat)fieldFlow.align()
  if(flight&&sess!==flight.owner)stopLive()
  abortVoice();drawer='';heading();drawLeft();drawRight();arrange()
  shell.classList.toggle('fullpage',tab>0&&tab<4)
@@ -707,6 +712,7 @@ function chooseSkill(i){
  sess.skill=i;sess.draft=q.startsWith('/')||!q?example(i):q;tab=0;hide();render();$('input').focus()
 }
 function selectProject(p){
+ fieldFlow.reset()
  if(p!==sess.scope||sess.custom){const page=tab===4?0:tab;if(sess.turns.length||sess.messages.length||sess.team)start(p);else sess=Object.assign(sess,blank(p),{model:sess.model,depth:sess.depth});tab=page}
  hide();render()
 }
@@ -714,7 +720,7 @@ document.addEventListener('input',e=>{
  const {id,value}=e.target
  if(id==='input'){
  sess.draft=value;$('send').disabled=!value.trim()
- if(value==='/'&&!e.isComposing){e.target.value='';sess.draft='';openSkills();return}
+ if(value==='/'&&!e.isComposing&&!sess.trialChat){e.target.value='';sess.draft='';openSkills();return}
  e.target.style.height='auto';e.target.style.height=Math.min(130,Math.max(sess.turns.length?36:57,e.target.scrollHeight))+'px'
  }
  
@@ -817,7 +823,7 @@ function settings(n){
 }
 function compose(){
  const v=sess.skill,mod=liveModelLabel()
- return '<div class="composer">'+(sess.workKey!=null&&dossiers[sess.workKey]?.p===scopeID()?item('decide',ico('ArrowLeft')+'返回决策 · '+esc(dossiers[sess.workKey].title.slice(0,18)),sess.workKey,'smallwork'):'')+(v==null?'':'<div class="metadata">'+button('detach',ico('Sparkles')+skills[v]+ico('X'),'badge','title="取消指定技能"')+'</div>')+'<textarea id="input" aria-label="对话输入" rows="2" maxlength="50000" placeholder="'+(sess.turns.length?'继续追问，或直接修改条件…':'说说你想研究什么，输入 / 选择技能')+'">'+esc(sess.draft)+'</textarea><div id="speech" role="status"></div><div class="tools"><div>'+ib('attach','Plus','选择资料')+button('model','<span>'+mod+'</span>'+ico('ChevronDown'),'model','aria-label="选择模型，当前为'+mod+'"')+button('depth',ico('Brain')+depths[sess.depth]+ico('ChevronDown'),'depth','aria-label="思考深度，当前为'+depths[sess.depth]+'"')+'</div><div>'+button('skills',ico('Sparkles')+'<span>工具</span>','toolpick','aria-label="选择技能"')+iconBtn('mic','Mic','语音输入','mic')+button('send',ico('ArrowUp'),'send','aria-label="发送" id="send" '+(sess.draft.trim()?'':'disabled'))+'</div></div></div>'
+ return '<div class="composer">'+fieldFlow.talkBar()+(sess.workKey!=null&&dossiers[sess.workKey]?.p===scopeID()?item('decide',ico('ArrowLeft')+'返回决策 · '+esc(dossiers[sess.workKey].title.slice(0,18)),sess.workKey,'smallwork'):'')+(v==null?'':'<div class="metadata">'+button('detach',ico('Sparkles')+skills[v]+ico('X'),'badge','title="取消指定技能"')+'</div>')+'<textarea id="input" aria-label="对话输入" rows="2" maxlength="50000" placeholder="'+(sess.turns.length?'继续追问，或直接修改条件…':'说说你想研究什么，输入 / 选择技能')+'">'+esc(sess.draft)+'</textarea><div id="speech" role="status"></div><div class="tools"><div>'+ib('attach','Plus','选择资料')+button('model','<span>'+mod+'</span>'+ico('ChevronDown'),'model','aria-label="选择模型，当前为'+mod+'"')+button('depth',ico('Brain')+depths[sess.depth]+ico('ChevronDown'),'depth','aria-label="思考深度，当前为'+depths[sess.depth]+'"')+'</div><div>'+button('skills',ico('Sparkles')+'<span>工具</span>','toolpick','aria-label="选择技能"')+iconBtn('mic','Mic','语音输入','mic')+button('send',ico('ArrowUp'),'send','aria-label="发送" id="send" '+(sess.draft.trim()?'':'disabled'))+'</div></div></div>'
 }
 const artTitles=['测配草案','小区布局图','产量与稳定性','性状预测解读','品比核查表','区试对账单','资料摘录','补件清单','简报复核记录','专家模板','团队协作记录','入选材料清单']
 const artifactTitle=t=>t.local?skills[t.i]:t.live?(t.logs[0]?.name||'自由问答'):t.i===2?(t.params.sort===3?'玉米 · 稳定性比较':t.site>=0?'玉米 · '+['北','东','南','西'][t.site]+'点产量':'玉米 · 四点试验'):(t.code?t.code+' · ':'')+artTitles[t.i]
@@ -838,6 +844,7 @@ function artifactContent(t){
  return t.extra
 }
 function artBody(){
+ if(sess.trialChat)return fieldFlow.talkRail()
  const rows=sess.turns.map((t,j)=>({t,j})).filter(o=>o.t.i>=0).reverse()
  if(!rows.length){
  const p=sess.scope||1,i=[0,2,4,11][p],t=route(examples[i],null,p,i)
@@ -977,6 +984,7 @@ const liveBase=typeof location!=='undefined'&&typeof api==='string'&&location.ho
 let serviceReason='',consentQuestion=null,localOnly=false
 let health='checking',opted=false,flight=null
 function liveModelLabel(){
+ if(sess.trialChat)return '试验工具'
  if(sess.model===1)return 'Qwen · 演示'
  if(sess.model===2)return health==='up'?'DeepSeek · 实时':'实时 · 未连接'
  if(localOnly)return '本地演示'
@@ -984,6 +992,7 @@ function liveModelLabel(){
 }
 let probeVersion=0
 function liveNote(){
+ if(sess.trialChat)return '<div class="liveline"><small>使用本表在浏览器计算 · 不发送给模型</small></div>'
  const label=sess.model===2&&health==='up'?'DeepSeek · 实时':health==='up'?'DeepSeek 已在线 · 点击开始提问':health==='checking'?'检查实时连接':(serviceReason||'实时服务未连接')+' · 重试'
  return '<div class="liveline">'+button('connect',ico('Bot')+label,'livepick '+(health==='up'?'ready':''))+'<small>'+(sess.model===2?'公开示例专用 · 推理链路可能为明文':health==='up'?'首次使用请确认只发送公开内容。':'本地演示 · 可使用工具和合成数据，未接入实时回答。')+'</small></div>'
 }
@@ -1041,13 +1050,13 @@ function evidenceHtml(t){
  return '<section class="fact"><b>'+esc(g.name)+'</b>'+body+'<pre>'+esc(JSON.stringify(detail,null,2))+'</pre></section>'
  }).join('')
 }
-async function liveAsk(q,forced){
+async function liveAsk(q,forced,trialAdvice=null){
  if(flight)return note('正在回答上一个问题')
  if(/(?:1[3-9]\d{9}|[\w.+-]+@[\w.-]+\.[a-z]+|(?:bearer\s+|sk-|gk[_]live_|ghp[_]|api[_ -]?key\s*[:=])[^\s]{5,}|私钥|密码[:：]|身份证号)/i.test(q))return note('疑似含联系方式或密钥，请先删除。')
- if(!opted)return acceptLive()
+ if(!opted&&!trialAdvice)return acceptLive()
  const owner=sess,ctrl=new AbortController(),version=owner.turns.length
- const input={q,p:owner.scope,depth:owner.depth,skill:forced??-1,history:owner.turns.filter(t=>t.live).slice(-4).map(t=>[t.q,t.text.slice(0,940)])}
- flight={owner,ctrl,q};owner.draft=q;tab=0;hide();render()
+ const input={q,p:trialAdvice?0:owner.scope,depth:owner.depth,skill:forced??-1,history:trialAdvice?[]:owner.turns.filter(t=>t.live).slice(-4).map(t=>[t.q,t.text.slice(0,940)])}
+ flight={owner,ctrl,q};if(!trialAdvice)owner.draft=q;tab=0;hide();render()
  const timer=setTimeout(()=>ctrl.abort(),90000)
  async function request(path,b){
  const r=await fetch(liveBase+'/api/live/'+path,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:ctrl.signal})
@@ -1062,6 +1071,7 @@ async function liveAsk(q,forced){
  }
  if(ctrl.signal.aborted||sess!==owner||owner.turns.length!==version||!flight||flight.ctrl!==ctrl)return
  if(a.model!=='DeepSeek-V4.1-Flash-1214'||typeof a.text!=='string'||!Array.isArray(a.evidence)||(input.p&&a.p!==input.p)||![0,1,2,3].includes(a.p))throw Error('invalid')
+ if(trialAdvice)return fieldFlow.adviceResult(trialAdvice,a)
  const logs=a.evidence.filter(x=>Number.isInteger(x.i)&&x.i>=0&&(x.i<12||x.i>=21&&x.i<=24)).map(x=>({i:x.i,name:skills[x.i],value:x.value}))
  const t={stamp:Date.now(),live:true,model:2,depth:input.depth,p:a.p,q,text:a.text,logs,i:12,trace:logs.map(x=>x.name).join('、')||'通用问答，未调用数据工具'}
  t.extra=evidenceHtml(t)
@@ -1082,6 +1092,7 @@ function pending(){
  composer.insertAdjacentHTML('afterbegin','<div class="line waiting" role="status">DeepSeek 正在处理，可能需要几十秒。'+button('stopLive','停止等待','pill')+'</div>')
 }
 function liveAction(k,n){
+ if(tab===0&&sess.trialChat&&['model','depth','skills'].includes(k)){note('当前使用试验工具。结束本表对话后可切换模型和其他工具。');return true}
  if(k==='connect'){hide();probeLive(true);return true}
  if(k==='optIn'){const next=consentQuestion;consentQuestion=null;localOnly=false;opted=true;sess.model=2;hide();render();if(next&&next.owner===sess)liveAsk(next.q,next.forced);return true}
  if(k==='declineLive'){const next=consentQuestion;consentQuestion=null;localOnly=true;hide();if(next&&next.owner===sess)ask(next.q,next.forced);return true}
@@ -1404,6 +1415,10 @@ async function ingest(files,mode='knowledge'){
  if(mode!=='studio'&&uploads.length>=35)throw Error('本次体验最多 35 个文件')
  msg('正在读取 '+f.name)
  let d=await readLocal(f)
+ if(mode==='attach'&&files.length===1&&['xlsx','csv','tsv'].includes(d.type)&&/(材料|品种|品系|编号|entry|genotype)/i.test(asRaw(d).split('\n')[0])&&/产量|亩产|单产|yield/i.test(asRaw(d).split('\n')[0])){
+ if(owner===sess&&view==='attach'&&scopeID()===target)fieldFlow.takeData(asRaw(d),d.name)
+ return
+ }
  d.time=Date.now();d.project=target
  if(mode==='studio'){if(view==='studio'&&current===studio&&owner===sess)fillLab(asRaw(d),d.name);return}
  uploads.unshift(d);n++
@@ -1467,7 +1482,7 @@ function knowledge(){
  return '<section class="wide">'+pageTitle('知识库','按项目查资料、核对原文和引用出处。',button('searchOwn',ico('Search')+'查原文','primary'))+'<div class="drop" id="drop">'+ico('CloudUpload')+'<div><b>把资料拖到这里</b><p>PDF、Word (.docx)、PPTX、XLSX、CSV、文本和 FASTA · 每份最多 16 MB</p><small>仅在本页解析，刷新后清空。扫描件需先做 OCR。</small></div>'+filePicker('importFiles','选择文件',accepted,true)+'</div><div class="workbtns" style="margin-top:12px">'+extButton(27)+extButton(29)+extButton(28)+'</div><p class="fine" role="status" id="importProgress">'+esc(kbState.message)+'</p><div class="line kbbar"><div class="filters">'+['全部','我的资料','合成示例','材料关联'].map(x=>button('docKind',x,x===kbState.kind?'on':'','data-cat="'+x+'"')).join('')+'</div><input type="search" placeholder="搜索标题、材料编号、正文…" id="docsearch" value="'+esc(kbState.q)+'" aria-label="搜索资料"></div><div class="paper" id="results">'+docsView()+'</div></section>'
 }
 function attachDialog(){
- show('attach','选择项目资料',button('trialOpen','核对试验表','pill')+filePicker('addFile','导入本地文件',accepted,true)+'<p class="fine" id="importProgress">'+esc(kbState.message||'选择一份资料，在对话里查阅原文。文档只在本页解析。')+'</p>'+allDocs().map((d,j)=>task(d.own?'mycite':'cite',d.name,d.parts[0].text.slice(0,60),d.own?j:d.n)).join(''))
+ show('attach','选择项目资料',fieldFlow.talkInput()+button('trialOpen','核对试验表','pill')+filePicker('addFile','导入本地文件',accepted,true)+'<p class="fine" id="importProgress">'+esc(kbState.message||'选择一份资料，在对话里查阅原文。文档只在本页解析。')+'</p>'+allDocs().map((d,j)=>task(d.own?'mycite':'cite',d.name,d.parts[0].text.slice(0,60),d.own?j:d.n)).join(''))
 }
 function docOpen(j){
  const d=allDocs()[j]
@@ -2368,7 +2383,7 @@ function trialResult(){
  const {res:r,source,task}=activeTrial
  const safeRows=rows=>rows.slice(0,60).map(row=>row.map(x=>esc(String(x))))
  const issues=r.issues.length?'<details '+(r.hold?'open':'')+'><summary>'+r.issues.length+' 项需核实，查看记录号</summary>'+table(issueCols,safeRows(r.issues))+'</details>':'<p>在所选范围内未发现缺测或重复编号冲突。</p>'
- show('trial','试验表核对结果','<div class="trialbox"><small>'+esc(source)+' · '+esc(r.sites.join('、'))+' · '+esc(r.unit)+' · 对照 '+esc(r.ck)+'</small><h3>'+esc(r.summary)+'</h3>'+button('ffBuild','建立项目，进入分析与决策','primary')+issues+table(trialCols,safeRows(r.tableRows))+'<p class="fine">试点等权，仅描述统计。记录号对应导入后的非空记录。每表预览前 60 条，导出含完整清单。</p><label>下一步交给谁，核对什么？<textarea id="trialTask" maxlength="320" rows="2">'+esc(task)+'</textarea></label><div class="workbtns">'+button('trialSave','暂放工作台','pill')+button('trialCSV','导出复核单','pill')+button('trialSites','更换试点','pill')+button('trialBack','修正原表','pill')+button('trialFeedback','反馈这一步','pill')+'</div><p class="fine">建立项目可在本机保存、比较批次、安排任务和收回反馈。暂放只保留本页最后一份，刷新后清空。</p></div>',true)
+ show('trial','试验表核对结果','<div class="trialbox"><small>'+esc(source)+' · '+esc(r.sites.join('、'))+' · '+esc(r.unit)+' · 对照 '+esc(r.ck)+'</small><h3>'+esc(r.summary)+'</h3>'+button('ffTalkHere','带入对话讨论','primary')+' '+button('ffBuild','建立项目，进入分析与决策','primary')+issues+table(trialCols,safeRows(r.tableRows))+'<p class="fine">试点等权，仅描述统计。记录号对应导入后的非空记录。每表预览前 60 条，导出含完整清单。</p><label>下一步交给谁，核对什么？<textarea id="trialTask" maxlength="320" rows="2">'+esc(task)+'</textarea></label><div class="workbtns">'+button('trialSave','暂放工作台','pill')+button('trialCSV','导出复核单','pill')+button('trialSites','更换试点','pill')+button('trialBack','修正原表','pill')+button('trialFeedback','反馈这一步','pill')+'</div><p class="fine">建立项目可在本机保存、比较批次、安排任务和收回反馈。暂放只保留本页最后一份，刷新后清空。</p></div>',true)
 }
 function trialExport(a){
  const r=a.res
@@ -2562,7 +2577,7 @@ function goto(id,p='分析',idx){
  const v=books.get(id);required(v,'没有找到项目。')
  active=id;current=idx??v.lots.length-1;pane=p;tab=1;opened=null;page=0;filter='全部';search='';ctx=null;hide();render()
 }
-function refresh(next=pane){goto(active,next,current)}
+function refresh(next=pane){if(!chatRefresh(next))goto(active,next,current)}
 function wall(){
  const list=[...books.values()].sort((a,b)=>b.updated.localeCompare(a.updated))
  return bar(mainBtn('Import','新建试验'),btn('List','已存项目 '+list.length))+list.slice(0,3).map(p=>{
@@ -2612,7 +2627,7 @@ function board(){
  const cta=review.length?mainBtn('Pane','查看反馈',3):stale?mainBtn('Decide','重新决策'):a.r.issues.length?mainBtn('Issues','处理异常'):!dec?mainBtn('Decide','记录决定'):todo.length?mainBtn('Pane','跟进任务',3):mainBtn('Task','安排任务')
  const body=pane==='分析'?analysis(p,b,a):pane==='材料档案'?materials(a):pane==='决策'?decisions(p,b,a):pane==='田间任务'?tasksHTML(p):timeline(p)
  return `<section class="wide workdesk ff">
- <div class="fftop">${btn('Back','‹ 工作台',-1,'backwork')}${btn('List','切换项目')}${btn('Manage','保存与备份')}</div>
+ <div class="fftop">${btn('Back','‹ 工作台',-1,'backwork')}${btn('List','切换项目')}${btn('Manage','保存与备份')}${mainBtn('TalkResume','在对话里继续')}</div>
  <div class="worktitle"><div><h1>${E(p.name)}</h1><small>${E(p.crop)} · ${localFlag(p)} · 数据第 ${b.edits.length+1} 版</small></div><div class="fftop"><select aria-label="切换批次" id="ffBatch">${opts(p.lots.map(b=>E(b.label)),current)}</select>${btn('AddLot','＋ 添加批次')}</div></div>
  <div class="ffnotice"><div><strong>${E(info)}</strong><small>${a.t.ids.length} 份材料含对照 · ${b.plan.sites.length} 个试点 · ${tasks.filter(t=>t.status==='已完成').length} 项已收回并复核</small></div>${cta}</div>
  ${other.length?bar(...other.map(([v,i,n])=>btn('ReviewBatch',E(v.label)+' · '+n+' 份待复核',i))):''}<nav class="worktabs">${nav}</nav>${body}<div class="deskfoot">本地试验项目 · 不向模型发送原表。生成协作链接前请核对分享范围。</div></section>`
@@ -2924,7 +2939,7 @@ async function collect(manual=false){
  }catch{errors++}
  }))
  if(active!==id||projectNow().rev!==rev||sheet.open||busyFlow)return
- if(got){commit(copy,'收回 '+got+' 份远程反馈');if(tab===1)refresh(manual?'田间任务':pane)}
+ if(got){commit(copy,'收回 '+got+' 份远程反馈');if(tab===1)refresh(manual?'田间任务':pane);else if(chatState()?.id===id)chatRefresh('田间任务')}
  if(manual||got)note('收回 '+got+' 份反馈'+(errors?'，'+errors+' 项未能读取':''))
  }catch(e){if(manual)err(e.message)}finally{polling=false}
 }
@@ -2981,6 +2996,12 @@ function report(b){
 
 let busyFlow=false,adding=''
 async function dispatch(k,n){
+ if(k.startsWith('Talk'))return talkAction(k)
+ if(tab===0&&chatState()&&['History','Share','Reply','Review','Link','Revoke','Sync','Publish','SubmitLocal','Accept','Return','Keep','DropLink'].includes(k)){
+ const u=bindChat()
+ required(u.c.rev===u.p.rev,'工作台已更新，请重新打开任务。')
+ if(k!=='Sync')required(u.p.tasks[n]?.batch===current,'任务不属于本批次。')
+ }
  const p=projectNow(),b=book(),t=p?.tasks[n]
  if(!sheet.open||!ctx)ctx=p?{id:p.id,rev:p.rev}:null
  switch(k){
@@ -3101,6 +3122,7 @@ document.addEventListener('click',e=>{
 },true)
 document.addEventListener('change',e=>{
  const el=e.target
+ if(el.id==='talkFile'&&el.files?.length)loadTalk(el.files[0],el)
  if(el.id==='ffKind')$('ffValues').hidden=el.selectedIndex!==1
  if(el.id==='ffBatch')goto(active,'分析',el.selectedIndex)
  if(el.id==='ffBackup'&&el.files.length)importProject(el.files[0]).catch(e=>err('无法恢复。'+e.message))
@@ -3109,11 +3131,389 @@ function init(){
  if(typeof location!=='undefined'&&location.hash?.startsWith('#handoff=')){guestOpen();return}
  restore();render()
  if(typeof location!=='undefined'&&location.protocol!=='file:'){
- window.setInterval(()=>{if(tab===1&&active&&!document.hidden)collect()},30000)
- document.addEventListener('visibilitychange',()=>{if(tab===1&&active&&!document.hidden)collect()})
+ window.setInterval(()=>{if(active&&!document.hidden&&(tab===1||tab===0&&chatState()?.id===active&&sess.turns.at(-1)?.kind==='tasks'&&!sess.draft))collect()},30000)
+ document.addEventListener('visibilitychange',()=>{if(active&&!document.hidden&&(tab===1||tab===0&&chatState()?.id===active&&sess.turns.at(-1)?.kind==='tasks'&&!sess.draft))collect()})
  }
 }
-return {init,board,wall,home:()=>btn('List',books.size?'继续试验项目':'打开项目备份',-1,'trialentry'),shown:()=>!!active,reset:()=>{active=''},listBooks}
+// Each conversation references an existing field book. Scenario changes remain drafts.
+const chatState=()=>sess.trialChat
+function bindChat(){
+ const c=chatState(),p=books.get(c?.id)
+ required(p?.lots[c.idx],'这个项目已移除，请重新打开试验表。')
+ active=c.id;current=c.idx
+ const b=p.lots[current]
+ return {p,b,c}
+}
+function pushTalk(q,text,trace='',html='',kind='analysis'){
+ const {p,b,c}=bindChat()
+ sess.turns.push({q,text,trace,html,kind,trial:true,i:-1,stamp:Date.now(),rev:p.rev,id:p.id,idx:c.idx,label:p.name+' · '+b.label+' · 数据第 '+(b.edits.length+1)+' 版'})
+ sess.draft='';sess.skill=null;sess.browser=false;sess.workKey=null
+ tab=0;ctx=null;opened=null;hide();render()
+}
+function launchTalk(p,idx,q='',intro=''){
+ const b=p.lots[idx]
+ sess.trialChat={id:p.id,idx,rev:p.rev,plan:clone(b.plan),proposal:null}
+ bindChat()
+ answerTrial(q||'请分析这张试验表，给出复验建议',intro)
+}
+function joinTrial(a){
+ const p={format:1,id:uid(),name:a.source.replace(/\.[^.]+$/,'')||'试验项目',crop:a.source==='合成练习表'?'玉米':['待确认','玉米','水稻','油菜'][sess.scope]||'待确认',rev:0,lots:[makeBatch(a,ymd().slice(0,4)+' · '+a.source.slice(0,42))],tasks:[],cards:[],decisions:[],events:[]}
+ const draft=sess.draft.trim()
+ const q=/^\/试验表$/.test(draft)||draft.includes('\n')?'':draft
+ launchTalk(commit(p,'从对话导入 '+a.source,false),0,q,'已读取 '+a.source+'。')
+}
+function takeData(raw,source){
+ const t=trialRead(raw),matches=t.ids.filter(x=>/^(CK|对照)$/i.test(x))
+ if(matches.length!==1||!t.label){
+ trialOpen(raw,source)
+ if($('trialHint'))$('trialHint').textContent='还需要核对对照和产量单位，核对后可在对话中继续。'
+ return
+ }
+ joinTrial({raw,source,res:trialCompute(t,matches[0],t.sites,t.label)})
+}
+let reading=0
+async function loadTalk(file,el){
+ const owner=sess,v=++reading,rev=owner.turns.length
+ const msg=$('talkRead')
+ if(msg)msg.textContent='正在本地读取…'
+ try{
+ const d=await readLocal(file)
+ if(sess!==owner||rev!==owner.turns.length||v!==reading||!el.isConnected)return
+ takeData(asRaw(d),d.name)
+ }catch(e){if(el.isConnected&&v===reading){el.value='';if(msg)msg.textContent=e.message;else err(e.message)}}
+}
+const talkInput=()=>filePicker('talkFile','上传试验表并对话','.csv,.tsv,.xlsx')+btn('TalkSample','用样表试聊')+'<p class="fine" id="talkRead" role="status">每行一次观测，包含材料、试点和产量。表格在当前浏览器计算。</p>'
+function talkBar(){
+ const c=chatState()
+ if(!c)return ''
+ const p=books.get(c.id)
+ return '<div class="talkbar">'+btn('TalkBoard',ico('Table2')+E(p?.name||'项目已移除'),-1,'badge')+'<small>本地分析</small>'+btn('TalkEnd','结束本表对话',-1,'plain')+'</div>'
+}
+const talkProject=()=>chatState()&&books.get(chatState().id)
+function talkRail(){
+ const p=talkProject(),c=chatState()
+ if(!p)return '<p class="fine">此项目已移除。</p>'
+ const b=p.lots[c.idx],ds=p.decisions.filter(d=>d.batch===c.idx),ts=p.tasks.filter(t=>t.batch===c.idx)
+ return '<div class="ff trpanel"><small>当前试验 · '+localFlag(p)+'</small><h3>'+E(p.name)+'</h3>'+hint(E(b.label)+' · 数据第 '+(b.edits.length+1)+' 版')+bar(btn('TalkBoard','工作台'),btn('TalkBackup','保存与备份'))+'<h3>已记录的决定</h3>'+([...ds].reverse().slice(0,4).map(d=>'<div class="ffdiff"><strong>'+E(d.ids.join('、')||'暂缓')+'</strong><small>'+E(d.why)+'</small></div>').join('')||hint('讨论中的名单还未确认。'))+'<h3>田间任务 · '+ts.length+'</h3>'+ts.slice(-6).reverse().map(t=>'<p>'+E(t.title)+'<small>'+E(t.who+' · '+t.due+' · '+taskState(t))+'</small></p>').join('')+btn('TalkTasks','查看任务与回执')+'</div>'
+}
+function talkTurn(t,j){
+ const c=chatState(),p=talkProject()
+ const last=j===sess.turns.length-1&&c&&c.id===t.id&&c.idx===t.idx&&p
+ let controls=''
+ if(last){
+ if(t.rev!==p.rev)controls=hint('工作台已更新，旧草案不可提交。')+mainBtn('TalkReload','按最新记录重算')
+ else if(t.kind==='draft')controls=bar(mainBtn('TalkConfirm','确认并同步到工作台'),btn('TalkCancel','撤回草案'))
+ else if(t.kind==='tasks')controls=taskTools(p,c)
+ else controls=bar(mainBtn('TalkPrepare','拟定决定和任务'),btn('TalkEvidence','查看逐点依据'),btn('TalkAdvice','请 DeepSeek 讨论'),btn('TalkTasks','任务与反馈'),btn('TalkBoard','去工作台'))
+ if(!durable.has(c.id))controls+=bar(btn('TalkPersist','保存到本机'),'<small>临时项目，刷新会丢失</small>')
+ }
+ return '<div class="turn"><div class="mine">'+E(t.q)+'</div><div class="agent">'+logo+'智然体 '+tag('试验助手')+'</div><div class="answer ff trpanel"><small>'+E(t.label)+'</small><p>'+E(t.text)+'</p>'+(t.html||'')+'<small>'+E(t.trace)+'</small>'+controls+'</div></div>'
+}
+function taskTools(p,c){
+ const list=p.tasks.map((t,i)=>[t,i]).filter(([t])=>t.batch===c.idx).reverse()
+ return list.slice(0,10).map(([t,i])=>'<div class="ffdiff"><b>'+E(t.title)+'</b> · '+E(taskState(t))+'<small>'+E(t.who+' · '+t.due+' · '+taskCaption(t))+'</small>'+E(t.reply?.note||'')+bar(...(t.status==='待复核'?[mainBtn('Review','复核反馈',i)]:t.status==='待执行'?t.link?[btn('Link','查看链接',i),btn('Revoke','撤销链接',i)]:[btn('Share','交给同事',i),btn('Reply','登记反馈',i)]:[]),btn('History','明细',i))+'</div>').join('')+bar(btn('Sync','收取反馈'),btn('TalkBoard','工作台全部任务'),btn('TalkReload','查看分析'))
+}
+function showTasks(q='查看任务与反馈',msg=''){
+ const {p,c,b}=bindChat()
+ if(c.rev!==p.rev)c.plan=clone(b.plan)
+ c.rev=p.rev;c.proposal=null
+ const tasks=p.tasks.filter(t=>t.batch===c.idx)
+ pushTalk(q,msg+'本批次有 '+tasks.length+' 项任务，'+tasks.filter(t=>t.status==='待复核').length+' 份反馈待复核。'+(tasks.length?'':'可以告诉我由谁负责、何时完成。'),'工作台 · 田间任务（最近 10 项）','','tasks')
+}
+function talkSummary(b,a){
+ const top=a.rank[0],second=a.rank[1]
+ if(!top)return summary(b,a)+'。请先核对缺项、对照和门槛。'
+ let s=summary(b,a)+'。'+top.id+' 均产 '+top.mean+' '+b.unit+'，较 '+b.ck+' 增量 '+top.delta+'。在 '+a.r.sites.length+' 个试点中有 '+top.wins+' 个高于对照，最弱点增量 '+top.low+'。'
+ if(second)s+='与 '+second.id+' 相比，均产差 '+tidy(top.actual-second.actual)+'，最弱点增量差 '+tidy(top.weakest-second.weakest)+'。'
+ if(a.tie)s+='名额边界同分，请明确选择材料。'
+ if(top.low<0)s+='有试点低于对照，建议比较各点都不减产的方案。'
+ return s
+}
+function sampleRows(b,a,ids=[],detail=false){
+ const rows=ids.length?a.rows.filter(x=>ids.includes(x.id)):a.sorted.slice(0,8)
+ const show=rows.slice(0,10)
+ const data=table(['材料','均产','较对照','最弱点增量'],show.map(r=>[E(r.id),E(r.mean),E(r.delta),r.ok?r.low:'—']))
+ const issues=a.r.issues
+ let detailRows=''
+ if(detail){
+ const values=show.slice(0,4).flatMap(r=>a.r.sites.map(s=>{
+ const refs=a.map.get(r.id)?.get(s)||[],ck=a.map.get(b.ck)?.get(s)||[]
+ const ok=!issues.some(v=>v[2]===s&&(v[1]===r.id||v[1]===b.ck))
+ return [E(r.id),E(s),E(refs.map(v=>v.val||'缺测').join('、')||'缺测'),E(ck.map(v=>v.val||'缺测').join('、')||'缺测'),ok?tidy(a.per(r.id,s)-a.per(b.ck,s)):'待核',E(refs.map(v=>v.row).join('、'))]
+ }))
+ detailRows='<details open><summary>逐点依据 · 最多 4 份材料</summary>'+table(['材料','试点','原始值','对照值','差值','记录号'],values)+'</details>'
+ }
+ return data+detailRows+(issues.length?'<details open><summary>'+issues.length+' 项待核 · 暂不纳入比较</summary>'+issues.slice(0,5).map(v=>'<p>'+E(v[1]+' · '+v[2]+'　'+v[3]+'（记录 '+v[0]+'）')+'</p>').join('')+'</details>':'')+hint('按试点内重复平均、试点间等权。仅作描述性比较。'+(a.rows.length>show.length?'完整清单见工作台。':''))
+}
+const words='零一二三四五六七八九十'
+function countWord(x){return /^\d+$/.test(x)?Number(x):x==='两'?2:words.indexOf(x)}
+function named(q,names){
+ const found=[]
+ let s=q.toLowerCase()
+ for(const id of [...names].sort((x,y)=>y.length-x.length)){
+ const v=id.toLowerCase()
+ if(!v||!s.includes(v))continue
+ if(/^[a-z0-9_-]+$/i.test(v)&&!s.split(v).some((part,i,all)=>i+1<all.length&&!/[a-z0-9_-]$/.test(part)&&!/^[a-z0-9_-]/.test(all[i+1])))continue
+ found.push(id);s=s.replaceAll(v,' ')
+ }
+ return found
+}
+function scenario(q,b,c){
+ const t=readBatch(b),plan=clone(c.plan)
+ const changedSites=/只看|光看|只要|只算|仅看|只保留|不看|去掉|剔除|不算|排除|去除|取消.*点|不纳入|不考虑|忽略|按.*点.*算|改看|改为.*点|加上|只选|移除|仅用|只用|重新纳入|暂时不/.test(q)
+ const reset=/所有试点|全部试点|恢复全部|恢复所有|回到原来|全部点|两点都|所有点|都纳入|全部纳入|全点/.test(q)
+ if(reset)plan.sites=t.sites.slice()
+ else if(!changedSites&&/^(那|换成|改成|改为|换到).{1,15}(呢|呢？|呢\?|[？?])$/.test(q)&&named(q,t.sites).length)plan.sites=named(q,t.sites)
+ else if(changedSites){
+ const sites=named(q,t.sites)
+ for(const s of t.sites)if(s.length===2&&s.endsWith('点')&&'东西南北'.includes(s[0])&&/[东西南北]{2,4}点/.test(q)&&q.match(/[东西南北]{2,4}点/)[0].includes(s[0])&&!sites.includes(s))sites.push(s)
+ required(sites.length,'试点名称不明确。可选 '+t.sites.slice(0,12).join('、')+'。')
+ if(/去掉|剔除|不看|不算|排除|去除|取消|不纳入|不考虑|忽略|移除|暂时不/.test(q))plan.sites=plan.sites.filter(s=>!sites.includes(s))
+ else if(/加上|重新纳入/.test(q))plan.sites=[...new Set([...plan.sites,...sites])]
+ else plan.sites=t.sites.filter(s=>sites.includes(s))
+ required(plan.sites.length,'至少保留一个试点。')
+ }
+ const quota=q.match(/([0-9]+|[一二两三四五六七八九十])\s*(?:个(?:复验|复试)?名额|份(?:材料)?|个材料|个品种|个候选|个组合)/)||q.match(/(?:名额|选出|前|选留|选取|筛选出|选|留|推荐|复验)\s*(?:改为|改成|设为|留|给|到|为|是|调到|只有)?\s*(\d+|[一二两三四五六七八九十])(?=个|份|名|强|[，。？\s]|$)/)
+ if(quota)plan.quota=(/多给|增加|再加|再多|多留/.test(q)?plan.quota+countWord(quota[1]):/减少|少给|少留/.test(q)?plan.quota-countWord(quota[1]):countWord(quota[1]))
+ required(plan.quota>0&&plan.quota<=100,'请给出 1 到 100 个复验名额。')
+ if(/最弱|最差|短板|保底|稳产优先|稳健优先/.test(q))plan.mode=2
+ if(/各点.*不低|每个.*不低|都不低|都不减|均不低|不允许减产|各点不减|不能低于/.test(q))plan.mode=1
+ if(/按均产|均产优先|按平均|恢复默认/.test(q))plan.mode=0
+ const margin=q.match(/(?:门槛|至少高|至少增产|增量|比对照高|高于对照|超过对照|比CK高|增产至少|高出)\s*(?:改为|设为|至少|不低于|提高到|达到|为|到|≥)?\s*(-?\d+(?:\.\d+)?)/i)
+ if(margin){
+ required(!/[%％]/.test(q),'当前门槛使用原表单位，请把百分比改成具体增量。')
+ required(Math.abs(+margin[1])<=1e8,'请核对增量。')
+ plan.margin=Number(margin[1])
+ }
+ if(/不要门槛|取消门槛|不设门槛/.test(q))plan.margin=0
+ return plan
+}
+function dueDate(q){
+ q=q.replace(/(\d)\.(\d+)(?=公斤|千克|吨|斤)/g,'')
+ const iso=q.match(/(?:(\d{4})[-年/.])?(\d{1,2})[-月/.](\d{1,2})(?:日|号)?/)
+ if(iso){
+ const date=(iso[1]||ymd().slice(0,4))+'-'+iso[2].padStart(2,'0')+'-'+iso[3].padStart(2,'0')
+ required(Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date,'日期无效，请用年-月-日。')
+ return date
+ }
+ const n=q.match(/(\d+|[一二两三四五六七八九十])天[内后]/)
+ const wk=q.match(/(下|本|这)?(?:周|星期)([一二三四五六日天])/)
+ if(wk){
+ const d=(new Date().getDay()+6)%7,m='一二三四五六日天'.indexOf(wk[2]),diff=Math.min(m,6)-d
+ return ymd(diff+(wk[1]==='下'||diff<0?7:0))
+ }
+ return n?ymd(countWord(n[1])):/今天|今日/.test(q)?ymd():/明天|明日/.test(q)?ymd(1):/后天/.test(q)?ymd(2):''
+}
+function person(q){
+ const m=q.match(/(?:负责人(?:改为|是|为|换成)?|改派给|交给|派给|安排给|分配给|指派给|换成|改由|请|让|由)\s*[：:]?\s*([\u4e00-\u9fa5a-zA-Z0-9_·-]{1,24}?)(?=在|于|去|来|负责|明天|后天|今天|本周|下周|周[一二三四五六日]|截止|确认|核查|核实|核对|复核|回查|复验|复试|补|落实|跟进|处理|做|调查|完成|[，。、,\s；]|$)/)
+ const tail=q.match(/(?:^|[，、,； ])([a-zA-Z0-9_一-龥]{2,6})负责/)
+ if(!m&&tail&&!/谁|材料|任务|复验|人$/.test(tail[1]))return tail[1]
+ return m&&!/^(你|我|帮|分析|安排|给|比较|推荐|筛选|选|根据|把|问|看|检查|告诉|将|直接|拟|提供)/.test(m[1])?m[1]:''
+}
+const decisionWords=/决定|决策|确定复验|确定选|就选|就定|选定|定下|保留.*复验|按.*建议|按.*方案|名单就|同意|暂缓|改选|改成复验|改为复验|拟定|同步到工作台|先选|我要选|确认复验|选择.*复验/
+const taskWords=/派工|派给|交给|指派|分配|任务|安排|负责人|让.+(?:核|试|验|补)|负责|改派|截止|由.+完成/
+function buildDraft(q,b,c,a,prior){
+ const names=named(q,a.t.ids.filter(id=>id!==b.ck))
+ const unknown=q.match(/\b[A-Za-z]{1,8}[-_]?\d{1,8}\b/g)||[]
+ required(!unknown.some(x=>!a.t.ids.some(id=>id.toLowerCase()===x.toLowerCase())&&!a.t.sites.includes(x)&&!q.includes('给'+x)),'有编号未在表中找到，请核对后重新提出。')
+ const wantTask=taskWords.test(q)||!!person(q)||!!prior?.job
+ const hold=/暂缓|先不定|暂不决/.test(q)
+ const check=/缺测|补录|回查|核查|复核|核实|查漏|核对|补齐|漏填|异常|补测/.test(q)
+ const last=projectNow().decisions.findLast(d=>d.batch===c.idx)
+ const decision=hold||!!prior?.decision||decisionWords.test(q)&&!/只建任务|只安排|不要决策/.test(q)||!wantTask
+ const picked=names.filter(id=>a.rows.some(x=>x.id===id&&x.ok))
+ const explicit=named(q.split(/交给|派给|，让|，由|安排|理由|因为|原因/)[0],a.t.ids.filter(id=>id!==b.ck))
+ const ids=hold?[]:decision&&explicit.length?explicit:prior?.ids||(!decision&&last&&last.version===b.edits.length&&JSON.stringify(last.plan)===JSON.stringify(c.plan)?last.ids:a.ids)
+ required(!decision||hold||ids.length&&ids.length<=c.plan.quota&&ids.every(id=>a.rows.some(x=>x.id===id&&x.ok)),'名单超过名额或包含待核材料。请换一份材料、调整名额，或先暂缓决定。')
+ required(!decision||!a.tie||hold||explicit.length||prior?.ids,'名额边界有并列，请直接说“决定复验”并写明材料编号。')
+ const why=q.match(/(?:理由|因为|原因|依据)(?:是|为)?[：:]?\s*([^，。；]{1,260})/)?.[1]||prior?.why||(hold?'待补核后重新评议':explainPlan(c.plan)+'。'+(JSON.stringify(ids)===JSON.stringify(a.ids)?'采用当前试点比较结果。':'人工调整建议名单。'))
+ let job=null
+ if(wantTask&&!/只记决定|不派工|不安排任务|取消任务/.test(q)){
+ const who=person(q)||prior?.job?.who||'',due=dueDate(q)||prior?.job?.due||''
+ let issue=prior?.job?.issue||null
+ if(check||hold&&!prior?.job){
+ const site=named(q,a.t.sites)
+ const list=a.r.issues.filter(v=>(!names.length||names.includes(v[1]))&&(!site.length||site.includes(v[2])))
+ if(list.length===1)issue=list[0]
+ else if(list.length>1&&!issue)throw Error('有多项异常。请写明要核查的材料和试点，例如“让试验员明天核查 '+list[0][1]+' '+list[0][2]+'”。')
+ }
+ if(issue&&String(issue[0]).includes('、'))required(false,'重复记录涉及多行，请在工作台选择要核对的那一行，避免修改错误记录。')
+ const material=issue?.[1]||(!decision&&picked.length===1?picked[0]:ids.length===1?ids[0]:'')
+ const target=issue?issue[1]+' · '+issue[2]:material||ids.join('、')||'本批次'
+ job={who,due,issue,material,title:(issue?'核查 ':check?'复核 ':'安排复验 ')+target,instructions:issue?'核实 '+target+' 的'+issue[3]+'，提供原始依据和修正建议。':prior?.job?.instructions||q}
+ }
+ return {ids,why,decision,job,rev:c.rev,plan:clone(c.plan),version:b.edits.length}
+}
+function draftText(d){
+ const j=d.job
+ return [d.decision?'拟记录决定　'+(d.ids.length?'复验 '+d.ids.join('、'):'暂缓')+'\n依据　'+d.why:'仅安排任务，原决定不变。',j?'拟安排　'+j.title+' · '+(j.who||'待补负责人')+' · '+(j.due||'待补日期')+'\n'+j.instructions:'',j&&(!j.who||!j.due)?'请补充负责人代号和截止日期，例如“交给小林，明天完成”。':'尚未写入。可以修改后再确认。'].filter(Boolean).join('\n')
+}
+
+function saveTalk(q){
+ const {p,b,c}=bindChat(),d=c.proposal
+ required(d&&p.rev===d.rev&&b.edits.length===d.version&&JSON.stringify(c.plan)===JSON.stringify(d.plan),'这份草案已失效，请按最新数据重新讨论。')
+ const j=d.job,a=calculate(b,d.plan),copy=clone(p),lot=copy.lots[c.idx]
+ required(!j||j.due&&j.who,'请先告诉我负责人代号和截止日期。')
+ required(!j||j.due>=ymd(),'截止日期已过，请调整。')
+ let key=-1
+ if(d.decision){
+ required(d.ids.length<=d.plan.quota&&d.ids.every(id=>a.rows.some(r=>r.id===id&&r.ok)),'数据已变化，请重新核对。')
+ if(JSON.stringify(lot.plan)!==JSON.stringify(d.plan)){lot.previous={plan:lot.plan,ids:calculate(b).ids};lot.plan=clone(d.plan)}
+ key=copy.decisions.push({at:stamp(),batch:c.idx,version:d.version,plan:clone(d.plan),ids:d.ids,why:d.why,proposed:a.ids,rows:a.r.tableRows,issues:a.r.issues})-1
+ }else if(j&&!j.issue)key=copy.decisions.findLastIndex(v=>v.batch===c.idx&&v.version===d.version&&JSON.stringify(v.ids)===JSON.stringify(d.ids)&&JSON.stringify(v.plan)===JSON.stringify(d.plan))
+ if(j){
+ const t=a.t,raw=j.issue?.[0],row=raw&&/^\d+$/.test(String(raw))?Number(raw):0,site=j.issue?.[2]||'',before=row?t.cells[row-2]:null
+ const missing=raw==='—'&&t.ids.includes(j.material)&&t.sites.includes(site)
+ const editable=!!((row&&j.material&&site&&before&&before.length<=t.head.length)||missing)
+ copy.tasks.push({id:uid(),batch:c.idx,version:d.version,at:stamp(),material:j.material,site,row,who:j.who,due:j.due,title:j.title,instructions:j.instructions.slice(0,500),status:'待执行',decision:key,editable,missing,prior:before||null,unit:b.unit,hasRep:t.r>=0,old:before?.[t.y]||'',rep:before?.[t.r]||'',history:[]})
+ }
+ required(d.decision||j,'没有要同步的内容。')
+ const updated=commit(copy,'对话确认 · '+(d.decision?d.ids.join('、')||'暂缓':'')+(j?' · '+j.title+' → '+j.who:''))
+ c.rev=updated.rev;c.proposal=null
+ const msg='已同步到工作台。'+(d.decision?(d.ids.length?'确认复验 '+d.ids.join('、')+'。':'已记录暂缓。'):'')+(j?'任务已登记，尚未通知同事。':'')
+ if(j)return showTasks(q,msg)
+ pushTalk(q,msg,'已保存决定快照 · 可继续安排任务')
+}
+function answerTrial(q,intro=''){
+ try{
+ const {b,c,p}=bindChat()
+ q=q.trim().replace(/^\/(?:试验助手|试验分析|分析试验表|试验表)\s*/,'')||'核对并分析试验数据'
+ const confirm=/^(?:确认并同步(?:到工作台)?|确认同步(?:到工作台)?|确认写入|确认提交|确认|确认执行|就这样，?同步到工作台)[。！! ]*$/.test(q)
+ const stale=p.rev!==c.rev
+ if(stale){
+ c.plan=clone(b.plan);c.rev=p.rev;c.proposal=null
+ intro+='工作台记录已经变化，已按最新状态重新核对。旧草案未写入。\n'
+ }
+ if(confirm&&!stale&&c.proposal)return saveTalk(q)
+ if(confirm&&!stale)return pushTalk(q,'当前没有待确认草案，没有重复写入。','工作台未变更')
+ if(/^(取消|取消草案|撤回草案|算了|先别同步|不要同步|暂不提交|不确认)[。！]*$/.test(q)){c.proposal=null;return pushTalk(q,'草案已撤回，之前确认的决定与任务不变。','本地草案')}
+ if(/^(查看|看看|显示|检查|我的|还有哪些|有哪些|目前的|\/)?(任务与反馈|任务进度|待办|田间任务|任务|回执|反馈|工作台进度)[？?。]*$/.test(q))return showTasks(q)
+ if(/改用.{1,18}对照|换对照|改.{0,4}对照为|(?:设为|作为|当作|当成|设成|做)对照/.test(q)){
+ c.proposal=null;return pushTalk(q,'当前对照是 '+b.ck+'。更换对照需要重新核对原表，在输入框旁的加号中选「核对试验表」，重新导入并手动指定对照。当前方案未改动。','未更换对照')
+ }
+ if(/显著性|显著差异|方差分析|[Pp]值|[Bb][Ll][Uu][Pp]|育种值|预测模型|相关分析|回归分析|散点图|火山图|按株高|按抗性|权重/.test(q)){
+ c.proposal=null;return pushTalk(q,'本表工具只支持产量核对与描述性比较。这项分析还需要专门方法或更多字段，我没有执行，也没有调整名单。','未调用示例数据')
+ }
+ const old=calculate(b,c.plan),plan=scenario(q,b,c),a=calculate(b,plan),changed=JSON.stringify(plan)!==JSON.stringify(c.plan)
+ const prior=changed?null:c.proposal
+ c.plan=plan;c.proposal=null
+ const detail=/原始|依据|为什么|为啥|逐点|每个点|各点|明细|比较|对比|差多少|风险|哪一条|哪一行/.test(q)
+ const ids=named(q,a.t.ids)
+ const requestDraft=!stale&&!/不想|不决定|不要|不用|别安排|先别|还没|为什么|如何|如果|假设|怎么|能不能|哪些|几个|是否|能否|为什么|怎么样|合适吗|可以吗|建议吗|[?？]|不要同步|先别|不要派|不做决定|暂不提交/.test(q)&&(decisionWords.test(q)||taskWords.test(q)||!!prior&&(/理由|因为|明天|后天|截止|周.|天内|改由|换成|改派/.test(q)||person(q)||dueDate(q)))
+ if(requestDraft){
+ const d=buildDraft(q,b,c,a,prior);c.proposal=d
+ return pushTalk(q,intro+draftText(d),'草案 · '+explainPlan(plan)+' · '+b.ck+' · '+b.unit,sampleRows(b,a,d.ids,false),'draft')
+ }
+ const diff=changed?'\n与上轮相比，'+planDiff(old.ids,a.ids)+'。仅试算，未更改已确认决定。':''
+ const why=ids.map(id=>{
+ const r=a.rows.find(x=>x.id===id)
+ if(!r||id===b.ck)return ''
+ const issues=a.r.issues.filter(i=>i[1]===id)
+ return id+' '+(issues.length?issues.map(i=>i[2]+' '+i[3]).join('、')+'，需要先核查。':!r.ok?'对照或归属需复核。':'均产 '+r.mean+'，较对照 '+r.delta+'，'+(a.ids.includes(id)?'在建议名单内。':!r.eligible?'未达到当前门槛。':'在名额之外。'))
+ }).filter(Boolean).join('\n')
+ const known=/分析|比较|排序|排名|高|低|产量|数据|理由|证据|解释|建议|筛|查|对照|选|复验|复试|核|名额|试点|试验|缺|错|重复|变化|异常|材料|名单|风险|稳|重算/.test(q)||detail||changed||ids.length
+ if(!known)return pushTalk(q,'我没有识别出这张表需要怎样处理。可以试试“哪些记录需要回查”“仅看北点，留两份”或“按建议决定，交给小林明天复验”。如需自由问答，请先结束本表对话。','没有执行操作')
+ const last=p.decisions.findLast(d=>d.batch===c.idx)
+ const warning=last&&(last.version!==b.edits.length||JSON.stringify(last.plan)!==JSON.stringify(plan))?'\n上次决定为 '+(last.ids.join('、')||'暂缓')+'，当前依据已变化，请重新评议。':''
+ pushTalk(q,intro+talkSummary(b,a)+diff+(why?'\n'+why:'')+warning,'质检 → 多点复算 → 复验筛选 · '+explainPlan(plan)+' · 对照 '+b.ck,sampleRows(b,a,ids,detail||ids.length>0))
+ }catch(e){
+ if(talkProject()){if(!/负责人代号和截止日期|截止日期已过/.test(e.message))chatState().proposal=null;pushTalk(q,e.message,'未写入决定或任务','',chatState().proposal?'draft':'analysis')}
+ else note(e.message)
+ }
+}
+function talkAsk(q){
+ if(q==='/结束试验'||q==='结束本表对话'){endTalk();return true}
+ if(chatState()&&/^(请|让)?[Dd]eep[Ss]eek/.test(q)){try{previewAdvice()}catch(e){note(e.message)}return true}
+ if(q==='/试验助手'||q==='/对话试验'){attachDialog();return true}
+ if(!chatState())return false
+ if(q==='/'){note('可直接告诉我试点、名额或复验任务。');return true}
+ answerTrial(q)
+ return true
+}
+function endTalk(){
+ delete sess.trialChat;sess.draft='';active='';ctx=null;hide();render()
+}
+function talkAction(k){
+ if(k==='TalkAdvice')return previewAdvice()
+ if(k==='TalkSendAdvice')return askAdvice()
+ if(k==='TalkProbe'){probeLive().then(()=>err(health==='up'?'实时连接可用。':'推理服务未连接，本地比较和决策可继续。'));return}
+ if(k==='TalkEnd')return endTalk()
+ if(k==='TalkSample')return takeData(trialDemo,'合成练习表')
+ if(k==='TalkHere'){required(activeTrial?.res&&activeTrial.project===scopeID(),'请重新核对试验表。');return joinTrial(activeTrial)}
+ if(k==='TalkResume')return launchTalk(projectNow(),current,'根据当前批次重新分析')
+ const {p,c,b}=bindChat()
+ if(k==='TalkBoard')return goto(p.id,sess.turns.at(-1)?.kind==='tasks'?'田间任务':'分析',c.idx)
+ if(k==='TalkTasks')return showTasks()
+ if(k==='TalkCancel')return answerTrial('撤回草案')
+ if(k==='TalkReload')return answerTrial('按最新记录重新分析')
+ if(k==='TalkConfirm')return answerTrial('确认并同步到工作台')
+ if(k==='TalkEvidence')return answerTrial('查看逐点依据')
+ if(k==='TalkBackup'){ctx={id:p.id,rev:p.rev};return manage()}
+ if(k==='TalkPersist'){
+ required(c.rev===p.rev,'请先按最新记录重新分析。')
+ const v=commit(p,'对话中开启本机保存',true)
+ if(p.rev===c.rev){c.rev=v.rev;if(c.proposal)c.proposal.rev=v.rev;sess.turns.at(-1).rev=v.rev}
+ render();note('已在此浏览器保存项目，未确认的草案仅在当前对话保留。');return
+ }
+ if(k==='TalkPrepare'){
+ const a=calculate(b,c.plan)
+ box('拟定决定和任务',select('tcVerdict','决定',['按建议复验 '+a.ids.join('、'),'暂缓，先核查'],a.ids.length&&!a.tie?0:1)+area('tcWhy','决定理由','',240)+field('tcWho','负责人代号（留空只记录决定）','',30)+field('tcDue','截止日期',ymd(3),10,'date')+mainBtn('TalkForm','在对话里预览'))
+ return
+ }
+ if(k==='TalkForm')return prepareForm()
+}
+function chatRefresh(next){
+ if(tab!==0||!chatState()||chatState().id!==active||chatState().idx!==current)return false
+ hide()
+ if(next==='分析')answerTrial('根据最新反馈重新分析')
+ else showTasks('更新任务与反馈')
+ return true
+}
+
+// Optional advice. Expose the complete outbound prompt for each consent.
+// No project keys, raw records, conversation history, staff or free text are copied.
+let reviewTicket=null
+function previewAdvice(){
+ const {p,c,b}=bindChat(),a=calculate(b,c.plan)
+ required(c.rev===p.rev,'请先按最新记录重新分析。')
+ const top=a.rank.slice(0,3)
+ const prompt='讨论以下假设情形的复验取舍，仅做方法建议，不查示例库，不输出审批或执行指令。只讨论所列代号，不补造数据。'+c.plan.sites.length+'个环境，按环境等权，名额'+c.plan.quota+'。'+policies[c.plan.mode]+'。待核问题'+a.r.issues.length+'项。'+top.map((x,i)=>'候选'+(i+1)+'相对基准平均增量'+x.delta+'，最低增量'+x.low+'，胜出'+x.wins+'个环境。').join('')+'仅有描述统计，未提供试验设计。'
+ reviewTicket={id:c.id,idx:c.idx,rev:p.rev,plan:JSON.stringify(c.plan),prompt,session:sess,legend:top.map((x,i)=>'候选'+(i+1)+' = '+x.id).join('，')}
+ box('请 DeepSeek 讨论取舍',hint('仅本机对照　'+E(reviewTicket.legend||'没有可比较的候选'))+area('tcQuestion','可选追问 · 只填公开内容','还应核对什么？',120)+hint('将发送以下摘要和上方追问，不自动附加原表、材料编号或聊天历史。经境外托管队列和团队 Mac，推理链路可能使用公网 HTTP。未公开试验请取消。')+'<p class="ffdiff">'+E(prompt)+'</p><label class="ffcheck"><input type="checkbox" id="tcConsent"> 我确认摘要和追问均可公开</label>'+mainBtn('TalkSendAdvice','仅发送本次摘要和追问')+' '+btn('TalkProbe','检查连接')+hint(health==='up'?'当前服务在线':'当前未确认在线，离线可继续本地分析。'))
+}
+function checkTicket(v){
+ const c=chatState()
+ return !!v&&sess===v.session&&c?.id===v.id&&c.idx===v.idx&&talkProject()?.rev===v.rev&&JSON.stringify(c.plan)===v.plan
+}
+function askAdvice(){
+ const v=reviewTicket
+ required(checkTicket(v),'项目或分析范围已变化，请重新预览。')
+ required($('tcConsent').checked,'请确认本次内容可以公开，或取消。')
+ required(health==='up','推理服务当前未连接。可以继续用本地工具比较、决策和派工。')
+ const question=txt('tcQuestion',120)
+ const prompt=v.prompt+question
+ required(prompt.length<=500,'请缩短追问。')
+ liveAsk(prompt,-1,{...v,question})
+}
+function adviceResult(v,a){
+ if(!checkTicket(v)||tab!==0)return note('项目或试算条件已变化，未写入模型回答。')
+ if(a.evidence.length)return note('模型引用了示例工具，已丢弃这次回答。请按本表复核。')
+ chatState().proposal=null
+ pushTalk(v.question||'讨论复验取舍',v.legend+'\n'+a.text,'DeepSeek · 仅供讨论，未修改项目或执行任务')
+}
+function prepareForm(){
+ const {p,c,b}=bindChat(),a=calculate(b,c.plan)
+ required(c.rev===p.rev,'请先根据最新数据重新计算。')
+ const who=txt('tcWho',30),why=txt('tcWhy',240),due=txt('tcDue'),hold=$('tcVerdict').selectedIndex===1
+ required(why&&(!who||due),'请补充决定理由和任务日期。')
+ required(hold||a.ids.length&&!a.tie,'暂无唯一建议，请暂缓，或在对话中明确选择材料。')
+ const ids=hold?[]:a.ids
+ const job=who?{who,due,issue:null,material:ids.length===1?ids[0]:'',title:hold?'补充核查':('安排复验 '+ids.join('、')),instructions:hold?'请核对剩余问题并说明依据。':'请落实 '+ids.join('、')+' 的复验安排并反馈。'}:null
+ const d=c.proposal={ids,why,decision:true,job,rev:p.rev,plan:clone(c.plan),version:b.edits.length}
+ pushTalk('拟定决定和任务',draftText(d),'待确认 · '+explainPlan(c.plan),sampleRows(b,a,ids),'draft')
+}
+
+return {init,board,wall,adviceResult,talkInput,takeData,talkAsk,talkTurn,talkBar,talkRail,align(){active=talkProject()?.id||'';current=chatState()?.idx??-1},home:()=>btn('List',books.size?'继续试验项目':'打开项目备份',-1,'trialentry'),shown:()=>!!active,reset:()=>{active=''},listBooks}
 })()
 
 
