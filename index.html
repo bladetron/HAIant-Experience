@@ -783,7 +783,7 @@ function settings(n){
  show('prefs',title,'<p class="fine">'+desc+'</p>'+items.map(([name,d],j)=>task(n?'setDepth':'setModel',name,d,j,(n?sess.depth:sess.model)===j?'Check':n?'Brain':'Bot')).join(''))
 }
 function compose(){
- const v=sess.skill,mod=sess.model===0?(health==='up'&&!localOnly?'DeepSeek · 待确认':'本地演示'):sess.model===1?'Qwen · 演示':(health==='up'?'DeepSeek · 实时':'实时 · 未连接')
+ const v=sess.skill,mod=liveModelLabel()
  return '<div class="composer">'+(sess.workKey!=null&&dossiers[sess.workKey]?.p===scopeID()?item('decide',ico('ArrowLeft')+'返回决策 · '+esc(dossiers[sess.workKey].title.slice(0,18)),sess.workKey,'smallwork'):'')+(v==null?'':'<div class="metadata">'+button('detach',ico('Sparkles')+skills[v]+ico('X'),'badge','title="取消指定技能"')+'</div>')+'<textarea id="input" aria-label="对话输入" rows="2" maxlength="50000" placeholder="'+(sess.turns.length?'继续追问，或直接修改条件…':'说说你想研究什么，输入 / 选择技能')+'">'+esc(sess.draft)+'</textarea><div id="speech" role="status"></div><div class="tools"><div>'+ib('attach','Plus','选择资料')+button('model','<span>'+mod+'</span>'+ico('ChevronDown'),'model','aria-label="选择模型，当前为'+mod+'"')+button('depth',ico('Brain')+depths[sess.depth]+ico('ChevronDown'),'depth','aria-label="思考深度，当前为'+depths[sess.depth]+'"')+'</div><div>'+button('skills',ico('Sparkles')+'<span>工具</span>','toolpick','aria-label="选择技能"')+iconBtn('mic','Mic','语音输入','mic')+button('send',ico('ArrowUp'),'send','aria-label="发送" id="send" '+(sess.draft.trim()?'':'disabled'))+'</div></div></div>'
 }
 const artTitles=['测配草案','小区布局图','产量与稳定性','性状预测解读','品比核查表','区试对账单','资料摘录','补件清单','简报复核记录','专家模板','团队协作记录','入选材料清单']
@@ -943,18 +943,34 @@ window.addEventListener('pagehide',abortVoice)
 const liveBase=typeof location!=='undefined'&&typeof api==='string'&&location.hostname==='bladetron.github.io'?api:''
 let serviceReason='',consentQuestion=null,localOnly=false
 let health='checking',opted=false,flight=null
+function liveModelLabel(){
+ if(sess.model===1)return 'Qwen · 演示'
+ if(sess.model===2)return health==='up'?'DeepSeek · 实时':'实时 · 未连接'
+ if(localOnly)return '本地演示'
+ return health==='up'?'DeepSeek · 待确认':health==='checking'?'检查连接中':'本地演示'
+}
+let probeVersion=0
 function liveNote(){
- const label=sess.model===2&&health==='up'?'DeepSeek · 实时':health==='up'?'连接 DeepSeek，试试自由提问':health==='checking'?'检查实时连接':(serviceReason||'实时服务未连接')+' · 重试'
+ const label=sess.model===2&&health==='up'?'DeepSeek · 实时':health==='up'?'DeepSeek 已在线 · 点击开始提问':health==='checking'?'检查实时连接':(serviceReason||'实时服务未连接')+' · 重试'
  return '<div class="liveline">'+button('connect',ico('Bot')+label,'livepick '+(health==='up'?'ready':''))+'<small>'+(sess.model===2?'公开示例专用 · 推理链路可能为明文':health==='up'?'首次使用请确认只发送公开内容。':'本地演示 · 可使用工具和合成数据，未接入实时回答。')+'</small></div>'
 }
 async function probeLive(choose=false){
+ const version=++probeVersion
  try{
  const r=await fetch(liveBase+'/api/live/online',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(6500)})
+ const data=r.ok?await r.json():null
+ if(version!==probeVersion)return
  if(!r.ok){health='down';serviceReason=r.status===403?'站点拒绝连接（403）':'连接异常（'+r.status+'）'}
- else{health=(await r.json()).online?'up':'down';serviceReason=health==='up'?'':'模型中转未在线'}
- }catch{health='down';serviceReason='此网络未能连接中转站'}
+ else{health=data.online?'up':'down';serviceReason=health==='up'?'':'模型中转未在线'}
+ }catch{if(version!==probeVersion)return;health='down';serviceReason='此网络未能连接中转站'}
  const line=document.querySelector('.liveline')
  if(line)line.outerHTML=liveNote()
+ const picker=document.querySelector('.composer [data-do="model"]')
+ if(picker?.querySelector('span')){
+ const label=liveModelLabel()
+ picker.querySelector('span').textContent=label
+ picker.setAttribute('aria-label','选择模型，当前为'+label)
+ }
  if(choose){
  if(health==='up')acceptLive()
  else show('no-live','实时服务未连接','<p>'+esc(serviceReason||'推理服务暂不可用')+'。没有发送问题。仍可在浏览器中使用项目工具与示例。</p>'+button('connect','重新检测','primary')+' '+button('setDemo','使用本地演示','pill'))
@@ -1046,6 +1062,7 @@ artTitles.push('回答与依据')
 if(typeof location!=='undefined'&&location.protocol!=='file:'){
  probeLive()
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!flight)probeLive()})
+ setInterval(()=>{if(!document.hidden&&!flight&&!document.querySelector('#modal[open]')&&document.querySelector('.liveline'))probeLive()},30000)
 }
 
 // 同一份清单用于预测入口、斜杠菜单和产物
