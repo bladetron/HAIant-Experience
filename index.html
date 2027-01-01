@@ -296,6 +296,24 @@ progress{display:block;appearance:none;width:100%;height:6px;border:0;margin-top
 .workdesk .boardside .nextstep svg,.workrow>svg{flex-shrink:0}
 .workdesk .workrow>div,.workdesk .recordline p,.workdesk .proof>p{overflow-wrap:anywhere;white-space:pre-wrap}
 @media(max-width:580px){.workdesk select#scopeMenu{max-width:100%;width:100%;min-width:0}.workdesk .worktitle>.workbtns{display:grid;grid-template-columns:minmax(0,1fr) auto auto}.workdesk .worktitle button{gap:4px}.workdesk .worktitle .workbtns:not(:has(select)){display:flex}.workdesk .workcrumb .pill{white-space:nowrap}.workdesk .workfacts{min-width:0}.workdesk .paper{max-width:100%}}
+
+.treewrap{overflow:auto;margin:20px 0;padding:15px;background:#f6faf3;border-radius:14px}
+.treebranch{display:flex;align-items:center;gap:21px;position:relative;min-width:max-content}
+.treebranch>div{display:grid;gap:12px;margin:5px 0}
+.treebranch>div>.treebranch:before{content:'';position:absolute;left:-15px;width:14px;border-top:1px solid #7ea589}
+.nodework{background:white;border:1px solid #b6d0bb;font-size:14px;padding:10px;color:var(--pine)}
+.rels{border-left:2px solid #c9ddce;padding-left:11px}
+.relcard{width:100%;display:grid;gap:6px;justify-items:start;justify-content:stretch;text-align:left;background:#f8fbf6;padding:13px;margin:7px 0;overflow-wrap:anywhere}
+.relcard small{font-size:13px}
+#modal .inner{overflow-wrap:anywhere}
+#modal .scroll{overflow:auto;max-width:100%}
+#paperBody{min-height:255px}
+.extrabar{display:flex;gap:7px;flex-wrap:wrap;margin:-6px 0 18px}
+.extrabar button{font-size:14px}
+.liveline .livepick.ready{font-weight:650;background:#e0f2e6}
+.livebadge{font-size:13px;color:var(--muted);max-width:100%}
+@media(max-width:580px){.treebranch{gap:12px}.nodework{font-size:12px;padding:6px;flex-direction:column;gap:1px}.extrabar button{font-size:13px;padding:6px 9px}}
+
 </style></head>
 <body spellcheck="false"><div id="app"><aside id="left" aria-label="项目与对话"></aside><div id="center"><header id="top"></header><main id="main"><noscript>请启用 JavaScript 后使用智然体。</noscript></main></div><aside id="right" aria-label="产物与浏览器"></aside><button id="mask" data-do="dismiss" aria-label="关闭侧栏"></button></div><dialog id="modal"></dialog><div id="deep" hidden><div><button id="back">返回智然体</button><span>独立案例内的会议草稿请在案例中单独导出</span></div><iframe title="水稻品比会完整案例" sandbox="allow-scripts allow-modals allow-downloads"></iframe></div><div id="msg" role="status"></div>
 <script>
@@ -567,6 +585,7 @@ function ask(s,forced=null){
  if(matchLocal(s,forced))return
  if(s.length>500)return show('limit','问题过长','<p>请将提问控制在 500 字以内。长序列和数据表可用 / 打开本地工具后粘贴或导入。</p>')
  if(sess.model===2)return liveAsk(s,forced)
+ if(health==='up'&&!opted&&!localOnly&&sess.model===0&&tab===0&&s===sess.draft.trim()&&sess.workKey==null)return acceptLive({q:s,forced,owner:sess})
  const prev=latest()?.live||latest()?.local?null:latest()
  const x=route(s,prev,sess.scope,forced)
  if(x.i>=0&&x.p&&!sess.scope)sess.scope=x.p
@@ -764,8 +783,8 @@ function settings(n){
  show('prefs',title,'<p class="fine">'+desc+'</p>'+items.map(([name,d],j)=>task(n?'setDepth':'setModel',name,d,j,(n?sess.depth:sess.model)===j?'Check':n?'Brain':'Bot')).join(''))
 }
 function compose(){
- const v=sess.skill,mod=profiles[sess.model]
- return '<div class="composer">'+(sess.workKey!=null&&dossiers[sess.workKey]?.p===scopeID()?item('decide',ico('ArrowLeft')+'返回决策 · '+esc(dossiers[sess.workKey].title.slice(0,18)),sess.workKey,'smallwork'):'')+(v==null?'':'<div class="metadata">'+button('detach',ico('Sparkles')+skills[v]+ico('X'),'badge','title="取消指定技能"')+'</div>')+'<textarea id="input" aria-label="对话输入" rows="2" maxlength="50000" placeholder="'+(sess.turns.length?'继续追问，或直接修改条件…':'说说你想研究什么，输入 / 选择技能')+'">'+esc(sess.draft)+'</textarea><div id="speech" role="status"></div><div class="tools"><div>'+ib('attach','Plus','选择资料')+button('model','<span>'+mod+'</span>'+ico('ChevronDown'),'model','aria-label="选择模型，当前为'+mod+'演示"')+button('depth',ico('Brain')+depths[sess.depth]+ico('ChevronDown'),'depth','aria-label="思考深度，当前为'+depths[sess.depth]+'"')+'</div><div>'+button('skills',ico('Sparkles')+'<span>工具</span>','toolpick','aria-label="选择技能"')+iconBtn('mic','Mic','语音输入','mic')+button('send',ico('ArrowUp'),'send','aria-label="发送" id="send" '+(sess.draft.trim()?'':'disabled'))+'</div></div></div>'
+ const v=sess.skill,mod=sess.model===0?(health==='up'&&!localOnly?'DeepSeek · 待确认':'本地演示'):sess.model===1?'Qwen · 演示':(health==='up'?'DeepSeek · 实时':'实时 · 未连接')
+ return '<div class="composer">'+(sess.workKey!=null&&dossiers[sess.workKey]?.p===scopeID()?item('decide',ico('ArrowLeft')+'返回决策 · '+esc(dossiers[sess.workKey].title.slice(0,18)),sess.workKey,'smallwork'):'')+(v==null?'':'<div class="metadata">'+button('detach',ico('Sparkles')+skills[v]+ico('X'),'badge','title="取消指定技能"')+'</div>')+'<textarea id="input" aria-label="对话输入" rows="2" maxlength="50000" placeholder="'+(sess.turns.length?'继续追问，或直接修改条件…':'说说你想研究什么，输入 / 选择技能')+'">'+esc(sess.draft)+'</textarea><div id="speech" role="status"></div><div class="tools"><div>'+ib('attach','Plus','选择资料')+button('model','<span>'+mod+'</span>'+ico('ChevronDown'),'model','aria-label="选择模型，当前为'+mod+'"')+button('depth',ico('Brain')+depths[sess.depth]+ico('ChevronDown'),'depth','aria-label="思考深度，当前为'+depths[sess.depth]+'"')+'</div><div>'+button('skills',ico('Sparkles')+'<span>工具</span>','toolpick','aria-label="选择技能"')+iconBtn('mic','Mic','语音输入','mic')+button('send',ico('ArrowUp'),'send','aria-label="发送" id="send" '+(sess.draft.trim()?'':'disabled'))+'</div></div></div>'
 }
 const artTitles=['测配草案','小区布局图','产量与稳定性','性状预测解读','品比核查表','区试对账单','资料摘录','补件清单','简报复核记录','专家模板','团队协作记录','入选材料清单']
 const artifactTitle=t=>t.local?skills[t.i]:t.live?(t.logs[0]?.name||'自由问答'):t.i===2?(t.params.sort===3?'玉米 · 稳定性比较':t.site>=0?'玉米 · '+['北','东','南','西'][t.site]+'点产量':'玉米 · 四点试验'):(t.code?t.code+' · ':'')+artTitles[t.i]
@@ -888,7 +907,7 @@ function sideAction(k,n){
  case 'history':show('history','搜索对话','<input id="findChat" type="search" placeholder="搜索项目、提问和回答" aria-label="搜索对话"><div id="hits">'+sessions.map((s,i)=>s.turns.length?task('restore',sessionLabel(s),projects[belongs(s)].name+' · '+s.turns.length+' 次提问',i,'MessagesSquare'):'').join('')+'</div><p class="fine">历史仅在当前页面保留，刷新后清空。</p>');$('findChat').focus();break
  case 'model':settings(0);break
  case 'depth':settings(1);break
- case 'setModel':sess.model=n;hide();render();break
+ case 'setModel':localOnly=true;sess.model=n;hide();render();break
  case 'setDepth':sess.depth=n;hide();render();break
  case 'mic':listen();break
  case 'listen':dictate();break
@@ -922,26 +941,29 @@ window.addEventListener('resize',()=>{if(drawer==='R'&&!compact()||drawer==='L'&
 window.addEventListener('pagehide',abortVoice)
 
 const liveBase=typeof location!=='undefined'&&typeof api==='string'&&location.hostname==='bladetron.github.io'?api:''
+let serviceReason='',consentQuestion=null,localOnly=false
 let health='checking',opted=false,flight=null
 function liveNote(){
- const label=sess.model===2?'DeepSeek · 实时':health==='up'?'连接 DeepSeek，试试自由提问':health==='checking'?'检查实时连接':'实时服务未连接 · 重试'
- return '<div class="liveline">'+button('connect',ico('Bot')+label,'livepick '+(health==='up'?'ready':''))+'<small>'+(sess.model===2?'公开示例专用 · 推理链路可能为明文':'当前为合成数据演示，回答由本地规则生成。')+'</small></div>'
+ const label=sess.model===2&&health==='up'?'DeepSeek · 实时':health==='up'?'连接 DeepSeek，试试自由提问':health==='checking'?'检查实时连接':(serviceReason||'实时服务未连接')+' · 重试'
+ return '<div class="liveline">'+button('connect',ico('Bot')+label,'livepick '+(health==='up'?'ready':''))+'<small>'+(sess.model===2?'公开示例专用 · 推理链路可能为明文':health==='up'?'首次使用请确认只发送公开内容。':'本地演示 · 可使用工具和合成数据，未接入实时回答。')+'</small></div>'
 }
 async function probeLive(choose=false){
  try{
  const r=await fetch(liveBase+'/api/live/online',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(6500)})
- health=r.ok&&(await r.json()).online?'up':'down'
- }catch{health='down'}
+ if(!r.ok){health='down';serviceReason=r.status===403?'站点拒绝连接（403）':'连接异常（'+r.status+'）'}
+ else{health=(await r.json()).online?'up':'down';serviceReason=health==='up'?'':'模型中转未在线'}
+ }catch{health='down';serviceReason='此网络未能连接中转站'}
  const line=document.querySelector('.liveline')
  if(line)line.outerHTML=liveNote()
  if(choose){
  if(health==='up')acceptLive()
- else show('no-live','实时服务未连接','<p>这条网络尚未连通推理服务，未发送问题。可稍后重试，或使用合成样例。</p>'+button('connect','重新检测','primary')+' '+button('setDemo','使用本地演示','pill'))
+ else show('no-live','实时服务未连接','<p>'+esc(serviceReason||'推理服务暂不可用')+'。没有发送问题。仍可在浏览器中使用项目工具与示例。</p>'+button('connect','重新检测','primary')+' '+button('setDemo','使用本地演示','pill'))
  }
 }
-function acceptLive(){
+function acceptLive(first=null){
+ consentQuestion=first
  if(opted){sess.model=2;hide();render();return}
- show('permit','使用真实 DeepSeek','<p>问题及最近四轮实时问答会经境外托管队列和团队 Mac 发送至 Spark。现有推理路由可能经过公网 HTTP 明文链路。请仅输入可公开的示例，不要填写个人信息、密钥或未公开数据。</p><p class="fine">可自由提问，模型可查询演示数据、执行计算、起草建议。不会读写团队私有文件、审批或向真人发消息。结果需人工核实。</p>'+button('optIn','仅使用公开示例，开始提问','primary')+' '+button('close','取消','pill'))
+ show('permit','使用真实 DeepSeek','<p>问题及最近四轮实时问答会经境外托管队列和团队 Mac 发送至 Spark。现有推理路由可能经过公网 HTTP 明文链路。请仅输入可公开的示例，不要填写个人信息、密钥或未公开数据。</p><p class="fine">可自由提问，模型可查询演示数据、执行计算、起草建议。不会读写团队私有文件、审批或向真人发消息。结果需人工核实。</p>'+button('optIn',first?'同意并发送本次问题':'仅使用公开示例，开始提问','primary')+(first?button('declineLive','仅本地演示','pill'):'')+' '+button('close','取消','pill'))
 }
 function stopLive(){
  if(flight){flight.ctrl.abort();flight=null}
@@ -991,12 +1013,12 @@ async function liveAsk(q,forced){
  }
  if(ctrl.signal.aborted||sess!==owner||owner.turns.length!==version||!flight||flight.ctrl!==ctrl)return
  if(a.model!=='DeepSeek-V4.1-Flash-1214'||typeof a.text!=='string'||!Array.isArray(a.evidence)||(input.p&&a.p!==input.p)||![0,1,2,3].includes(a.p))throw Error('invalid')
- const logs=a.evidence.filter(x=>Number.isInteger(x.i)&&x.i>=0&&x.i<12).map(x=>({i:x.i,name:skills[x.i],value:x.value}))
+ const logs=a.evidence.filter(x=>Number.isInteger(x.i)&&x.i>=0&&(x.i<12||x.i>=21&&x.i<=24)).map(x=>({i:x.i,name:skills[x.i],value:x.value}))
  const t={stamp:Date.now(),live:true,model:2,depth:input.depth,p:a.p,q,text:a.text,logs,i:12,trace:logs.map(x=>x.name).join('、')||'通用问答，未调用数据工具'}
  t.extra=evidenceHtml(t)
  logs.forEach(x=>visited.add(x.i));owner.scope=a.p;owner.turns.push(t);owner.art=version;owner.trail=[-1];owner.cursor=0;owner.skill=null;owner.draft='';owner.browser=false;health='up'
  }catch(e){
- if(flight?.ctrl===ctrl){if(e.message!=='429')health='down';note(e.message==='429'?'当前排队人数较多，请稍后重试。':'未取得模型答复，问题已保留。请检查连接或重试。')}
+ if(flight?.ctrl===ctrl){if(e.message!=='429')health='down';serviceReason=({'403':'站点拒绝请求','502':'模型推理未完成','503':'中转未在线','404':'请求已过期'})[e.message]||'连接未完成';note(e.message==='429'?'当前排队人数较多，请稍后重试。':serviceReason+'，问题已保留。')}
  }finally{
  clearTimeout(timer)
  if(flight?.ctrl===ctrl){flight=null;render()}
@@ -1012,15 +1034,19 @@ function pending(){
 }
 function liveAction(k,n){
  if(k==='connect'){hide();probeLive(true);return true}
- if(k==='optIn'){opted=true;sess.model=2;hide();render();return true}
- if(k==='setDemo'){sess.model=0;hide();render();return true}
+ if(k==='optIn'){const next=consentQuestion;consentQuestion=null;localOnly=false;opted=true;sess.model=2;hide();render();if(next&&next.owner===sess)liveAsk(next.q,next.forced);return true}
+ if(k==='declineLive'){const next=consentQuestion;consentQuestion=null;localOnly=true;hide();if(next&&next.owner===sess)ask(next.q,next.forced);return true}
+ if(k==='setDemo'){localOnly=true;sess.model=0;hide();render();return true}
  if(k==='stopLive'){stopLive();render();return true}
  if(k==='setModel'&&n===2){hide();probeLive(true);return true}
  return false
 }
 skills.push('DeepSeek')
 artTitles.push('回答与依据')
-if(typeof location!=='undefined'&&location.protocol!=='file:')probeLive()
+if(typeof location!=='undefined'&&location.protocol!=='file:'){
+ probeLive()
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!flight)probeLive()})
+}
 
 // 同一份清单用于预测入口、斜杠菜单和产物
 const localTools=[
@@ -1036,9 +1062,9 @@ const localTools=[
 const registry=skills.slice(0,12).map((name,i)=>[name,topics[i][1],i<6||i===7||i===11?'育种科研':'知识与协作','/'+name,['Sprout','LayoutGrid','ChartNoAxesCombined','Bot','Wheat','FileSearch','BookOpen','ClipboardList','ListChecks','Bookmark','MessagesSquare','SlidersHorizontal'][i],i]).concat(localTools.map((t,j)=>[...t,j+13]))
 const byId=i=>registry.find(t=>t[5]===i)
 const favorites=new Set([13,14,2,4,1])
-const statusTool=i=>i>=13?'本地执行':[3,8,9,10].includes(i)?'样例回放':'合成试验'
-const customQuestion=i=>['查看每条序列的长度和 GC 含量','根据差异表达结果绘制火山图','汇总这列数据的描述统计','检查表格的缺失和重复记录','比较两列数值的相关性','比较各组的平均值','绘制性状分布直方图','检索我的资料'][i-13]
-const idScope=i=>[4,5,7].includes(i)?2:i===2?1:i===11?3:0
+const statusTool=i=>i>=21?extraCatalog[i-21][5]:i>=13?'本地执行':[3,8,9,10].includes(i)?'样例回放':'合成试验'
+const customQuestion=i=>i>=21?extraCatalog[i-21][1]:['查看每条序列的长度和 GC 含量','根据差异表达结果绘制火山图','汇总这列数据的描述统计','检查表格的缺失和重复记录','比较两列数值的相关性','比较各组的平均值','绘制性状分布直方图','检索我的资料'][i-13]
+const idScope=i=>i>=21&&i<=24?1:[4,5,7].includes(i)?2:i===2?1:i===11?3:0
 const displayMode=i=>!idScope(i)||!sess.scope||sess.scope===idScope(i)
 let category='全部',marketTerm=''
 function marketRows(){
@@ -1048,7 +1074,7 @@ function marketRows(){
 }
 function market(c='全部',s=''){
  category=c;marketTerm=s
- show('market','工具市场','<div class="marketbar"><input id="catalog" type="search" value="'+esc(s)+'" placeholder="查找工具，如火山图、FASTA、区组…" aria-label="查找工具"><div class="filters">'+['全部','常用','育种科研','序列分析','表达分析','数据分析','知识与协作'].map(x=>button('category',x,x===c?'on':'','data-cat="'+x+'"')).join('')+'</div></div><div class="toolgrid" id="toolgrid">'+marketRows()+'</div><p class="fine">星标后可从对话框快速调用。当前目录提供已接入的工具，未开放第三方程序安装。</p>',true)
+ show('market','工具市场 · '+registry.length+' 项','<div class="marketbar"><input id="catalog" type="search" value="'+esc(s)+'" placeholder="查找工具，如火山图、FASTA、区组…" aria-label="查找工具"><div class="filters">'+['全部','常用','育种科研','专业统计','序列分析','表达分析','数据分析','知识与协作'].map(x=>button('category',x,x===c?'on':'','data-cat="'+x+'"')).join('')+'</div></div><div class="toolgrid" id="toolgrid">'+marketRows()+'</div><p class="fine">星标后可从对话框快速调用。示例实算采用主项目统计模块的预计算结果，样例回放不触发外部服务。</p>',true)
  if(!s)$('catalog').focus()
 }
 function menu(q){
@@ -1059,11 +1085,12 @@ function invoke(i,s=''){
  if(!displayMode(i))return show('switch','切换课题','<p>此工具适用于'+names[idScope(i)]+'。切换后将新建对话。</p>'+item('goTool','切换并使用',i,'primary'))
  if(i<12)return chooseSkill(i)
  if(i===20)return searchOwn(s)
+ if(i>=21)return extensionOpen(i,s)
  openStudio(i,s)
 }
 function matchLocal(s,forced){
  if(forced!==null&&forced!==undefined)return false
- const cmd=registry.find(t=>s.startsWith(t[3]))||(/^\/序列分析/.test(s)?byId(13):null)
+ const cmd=registry.find(t=>s.toLowerCase().startsWith(t[3].toLowerCase()))||(/^\/序列分析/.test(s)?byId(13):null)
  if(cmd){
  const i=cmd[5],rest=s.slice(cmd[3].length).trim()
  if(i<12&&rest&&displayMode(i))ask(rest,i)
@@ -1073,6 +1100,7 @@ function matchLocal(s,forced){
  const i=/(?:^|\n)>[^\n]*\n|^[ACGTUNacgtun\s]{10,}$/.test(s)?13:/火山图|volcano\b/i.test(s)?14:/FASTA|序列统计|分析.{0,6}序列|序列.{0,6}分析|GC\s*(含量|比例|%)/i.test(s)?13:/皮尔逊|相关系数|相关分析|散点图/.test(s)?17:/描述统计|基础统计|计算标准差|算一下均值/.test(s)?15:/数据质检|查重|检查.{0,4}缺失/.test(s)?16:/分组(统计|均值|比较)|按.{1,5}分组/.test(s)?18:/直方图|频数分布/.test(s)?19:/我的资料|我的文件|上传的|本地文档|知识库里/.test(s)?20:-1
  if(i>=0){invoke(i,s);return true}
  if(/^[^\n]*[,，\t][^\n]*\n[^\n]*[,，\t]/m.test(s)){invoke(16,s);return true}
+ const extra=extrasRoute(s);if(extra>=21){invoke(extra,s);return true}
  if(s.startsWith('/')){market('全部',s.slice(1));return true}
  return false
 }
@@ -1082,7 +1110,7 @@ function appendOutput(i,q,text,extra,trace,svg='',tableData=null){
 }
 function localTurn(t,j){
  const links=(k,n,g)=>item(k,ico(g)+n,j)
- return '<div class="turn"><div class="mine">'+esc(t.q)+'</div><div class="agent">'+logo+'智然体 '+tag(skills[t.i])+'<small>本地执行</small></div><div class="answer"><p>'+esc(t.text)+'</p>'+(t.svg?t.svg:t.extra)+'<div class="foot"><div class="metadata">'+links('inspect','查看产物','PanelRight')+links('save','放入工作台','Bookmark')+links('share','带到群聊','MessagesSquare')+(t.svg?links('svg','导出 SVG','Download'):'')+(t.tableData?links('csv','导出表格','Download'):'')+(t.deskKey!=null?links('applyRules','带回决策页','ArrowUpRight'):t.i!==20?links('adjust','修改参数','SlidersHorizontal'):'')+'</div></div><small>'+esc(t.trace)+'</small></div></div>'
+ return '<div class="turn"><div class="mine">'+esc(t.q)+'</div><div class="agent">'+logo+'智然体 '+tag(skills[t.i])+'<small>'+statusTool(t.i)+'</small></div><div class="answer"><p>'+esc(t.text)+'</p>'+(t.svg?t.svg:t.extra)+'<div class="foot"><div class="metadata">'+links('inspect','查看产物','PanelRight')+links('save','放入工作台','Bookmark')+links('share','带到群聊','MessagesSquare')+(t.svg?links('svg','导出 SVG','Download'):'')+(t.tableData?links('csv','导出表格','Download'):'')+(t.deskKey!=null?links('applyRules','带回决策页','ArrowUpRight'):t.i>=13&&t.i<=19?links('adjust','修改参数','SlidersHorizontal'):'')+'</div></div><small>'+esc(t.trace)+'</small></div></div>'
 }
 for(const t of localTools){skills.push(t[0]);artTitles.push(t[0])}
 const demoTbl='材料,试点,产量,株高\nM01,北点,825,222\nM02,北点,740,213\nM03,北点,673,217\nM04,北点,722,215\nM01,南点,606,198\nM02,南点,690,210\nM03,南点,740,216\nM04,南点,662,207'
@@ -1244,9 +1272,12 @@ function partsFromText(txt,where){
  return rows
 }
 let zipReady
-async function zipXml(file,ext){
+async function loadOffice(){
  if(!zipReady)zipReady=new Promise((ok,no)=>{const s=document.createElement('script');s.src='./assets/jszip.min.js';s.onload=ok;s.onerror=()=>no(Error('无法加载 Office 解析器'));document.head.append(s)})
  await zipReady
+}
+async function zipXml(file,ext){
+ await loadOffice()
  const archive=await window.JSZip.loadAsync(new window.Uint8Array(await file.arrayBuffer()))
  if(Object.values(archive.files).reduce((s,f)=>s+(f._data?.uncompressedSize||0),0)>40e6)throw Error('解压后文件超过 40 MB')
  const xml=async name=>{
@@ -1380,7 +1411,7 @@ function pageTitle(t,sub,extra=''){
  return '<div class="pageTitle"><div><h1>'+t+'</h1><p>'+sub+'</p></div><div class="metadata">'+switcher()+extra+'</div></div>'
 }
 function knowledge(){
- return '<section class="wide">'+pageTitle('知识库','按项目查资料、核对原文和引用出处。',button('searchOwn',ico('Search')+'查原文','primary'))+'<div class="drop" id="drop">'+ico('CloudUpload')+'<div><b>把资料拖到这里</b><p>PDF、Word (.docx)、PPTX、XLSX、CSV、文本和 FASTA · 每份最多 16 MB</p><small>仅在本页解析，刷新后清空。扫描件需先做 OCR。</small></div>'+filePicker('importFiles','选择文件',accepted,true)+'</div><p class="fine" role="status" id="importProgress">'+esc(kbState.message)+'</p><div class="line kbbar"><div class="filters">'+['全部','我的资料','合成示例','材料关联'].map(x=>button('docKind',x,x===kbState.kind?'on':'','data-cat="'+x+'"')).join('')+'</div><input type="search" placeholder="搜索标题、材料编号、正文…" id="docsearch" value="'+esc(kbState.q)+'" aria-label="搜索资料"></div><div class="paper" id="results">'+docsView()+'</div></section>'
+ return '<section class="wide">'+pageTitle('知识库','按项目查资料、核对原文和引用出处。',button('searchOwn',ico('Search')+'查原文','primary'))+'<div class="drop" id="drop">'+ico('CloudUpload')+'<div><b>把资料拖到这里</b><p>PDF、Word (.docx)、PPTX、XLSX、CSV、文本和 FASTA · 每份最多 16 MB</p><small>仅在本页解析，刷新后清空。扫描件需先做 OCR。</small></div>'+filePicker('importFiles','选择文件',accepted,true)+'</div><div class="workbtns" style="margin-top:12px">'+extButton(27)+extButton(29)+extButton(28)+'</div><p class="fine" role="status" id="importProgress">'+esc(kbState.message)+'</p><div class="line kbbar"><div class="filters">'+['全部','我的资料','合成示例','材料关联'].map(x=>button('docKind',x,x===kbState.kind?'on':'','data-cat="'+x+'"')).join('')+'</div><input type="search" placeholder="搜索标题、材料编号、正文…" id="docsearch" value="'+esc(kbState.q)+'" aria-label="搜索资料"></div><div class="paper" id="results">'+docsView()+'</div></section>'
 }
 function attachDialog(){
  show('attach','选择项目资料',filePicker('addFile','导入本地文件',accepted,true)+'<p class="fine" id="importProgress">'+esc(kbState.message||'选择一份资料，在对话里查阅原文。文档只在本页解析。')+'</p>'+allDocs().map((d,j)=>task(d.own?'mycite':'cite',d.name,d.parts[0].text.slice(0,60),d.own?j:d.n)).join(''))
@@ -1529,7 +1560,7 @@ function workHead(){
  const menu=['概览','决策','任务','产物','试验数据','活动记录']
  const title=pid?esc(workName(pid)):'我的工作台'
  const sub=pid?esc(p.goal):'从今天需要你决定的事开始。'
- return `<div class="workhead">${pid?button('homeWork',ico('ArrowLeft')+'全部项目','backwork'):''}<div class="worktitle"><div><h1>${title}</h1><p>${sub}</p></div><div class="workbtns">${switcher()}${button(pid?'editGoal':'create',ico(pid?'PencilLine':'FolderPlus')+(pid?'项目设置':'新建项目'),'pill')}${button('newDecision',ico('Plus')+'新决策','primary')}</div></div><div class="worktabs">${menu.map(deskTab).join('')}</div></div>`
+ return `<div class="workhead">${pid?button('homeWork',ico('ArrowLeft')+'全部项目','backwork'):''}<div class="worktitle"><div><h1>${title}</h1><p>${sub}</p></div><div class="workbtns">${switcher()}${button(pid?'editGoal':'create',ico(pid?'PencilLine':'FolderPlus')+(pid?'项目设置':'新建项目'),'pill')}${button('newDecision',ico('Plus')+'新决策','primary')}</div></div><div class="worktabs">${menu.map(deskTab).join('')}</div>${ws.pane==='概览'?'':('<div class="extrabar">'+(ws.pane==='试验数据'?extButton(25)+extButton(26)+(workP(pid)===1?extButton(21)+extButton(22)+extButton(23):''):extButton(27)+extButton(28)+extButton(30))+'</div>')}</div>`
 }
 function workGroup(p){
  const m=projectDetail(p),open=dossiers.filter(d=>d.p===p&&!decided(d)),t=todo.filter(t=>t.p===p&&t.state!==2)
@@ -1572,18 +1603,20 @@ function stagePanel(p){
  const d=dossiers.filter(d=>d.p===p&&d.step===j)
  const desc=['确定育种方向、目标性状和证据要求。','对照亲本来源与配组限制，选择候选亲本。','先核对缺测和异常，再确定保留的材料。','核对测配组合，安排试验区组，生成田间表。','比较产量、品质及稳定性，逐份记录材料去留。','核对区试原表、申报渠道和证明材料。','回看本季决定、执行情况和实际反馈，安排下一季。']
  if(proj.profile==='育种'){
+ if(j===1||j===2)tools.push(extButton(25),extButton(26))
  if(j===0)tools.push(button('editGoal','调整目标','pill'))
  if([1,3].includes(j)&&crop!==3)tools.push(button('crossList','亲本与组合','pill'))
- if(j===3)tools.push(button('plots','田间种植表','pill'))
+ if(j===3)tools.push(extButton(31),button('plots','田间种植表','pill'))
  if([2,4].includes(j)){
  tools.push(workTool([0,2,4,11][crop],'分析材料',p),button('showTrial','试验数据','pill'))
  if(crop!==3)tools.push(button('materials','逐份查看材料','pill'))
- if(crop===1)tools.push(button('biplot','AMMI / GGE 双标图','pill'),workTool(3,'预测证据回放',p))
+ if(crop===1)tools.push(extButton(21),extButton(22),extButton(23),button('biplot','AMMI / GGE 双标图','pill'),workTool(3,'预测证据回放',p))
  if(crop===2)tools.push(button('deep','品比会','pill'))
  }
+ if(j===5||j===6)tools.push(extButton(28))
  if(j===5&&crop===2)tools.push(button('registerOpen','报审齐套检查','pill'),workTool(5,'核对台账',p))
  }
- if(j===proj.steps.length-1)tools.push(button('seasonEnd','本季复盘','pill'))
+ if(j===proj.steps.length-1)tools.push(extButton(29),button('seasonEnd','本季复盘','pill'))
  tools.push(button('tab2','项目资料','pill'),button('newTask','安排任务','pill'))
  return `<div class="paper milestone"><div class="line"><h3>${proj.profile==='育种'?['测配季','测配季','测配季','测配季','品比会','报审季','季末'][j]:'项目阶段'} · ${esc(proj.steps[j])}</h3>${j!==proj.stage?item('markStep','设为当前阶段',j,'pill'):'<small>当前阶段 · '+(j+1)+' / '+proj.steps.length+'</small>'}</div>
  <div class="milestones">${proj.steps.map((s,i)=>item('peekStep','<i>'+(i<proj.stage?ico('Check'):i+1)+'</i>'+esc(s),i,(i===j?'active ':'')+(i<=proj.stage?'past':''))).join('')}</div>
@@ -1728,7 +1761,7 @@ function plotPlan(p){
  show('plots','增广田间设计',`<p>12 份测试材料，2 个对照，${12+2*k} 个小区。对照在每个区组重复出现。</p><div class="workbtns">${[2,3,4].map(x=>item('replot',x+' 个区组',x,k===x?'on':'pill')).join('')}</div>${table(['区组','小区顺序'],P.design[k].map((r,i)=>[i+1,r.join(' · ')]))}<p class="fine">独立合成示例。按编号顺排，未随机化，不能直接下田。</p><div class="workbtns">${button('planCsv','导出种植表 CSV','primary')}${workTool(1,'带入对话',p,'12 份材料、2 个对照，按 '+k+' 个区组排一下')}</div>`,true)
 }
 function workArchive(p){
- return {scope:p?workName(p):'全部项目',notice:'仅供本次体验。无正式审批效力。',projects:projects.map((_,i)=>i).filter(i=>i&&(!p||i===p)).map(i=>({name:workName(i),...projectDetail(i)})),decisions:dossiers.filter(deskVisible).map(({source,...d})=>({...d,source:source?.trace})),tasks:todo.filter(visibleTask),actions:ledger.filter(deskVisible)}
+ return {scope:p?workName(p):'全部项目',notice:'仅供本次体验。无正式审批效力。',projects:projects.map((_,i)=>i).filter(i=>i&&(!p||i===p)).map(i=>({name:workName(i),...projectDetail(i)})),decisions:dossiers.filter(deskVisible).map(({source,...d})=>({...d,source:source?.trace})),tasks:todo.filter(visibleTask),actions:ledger.filter(deskVisible),localRecords:[...publicScopes].filter(([id])=>!p||id===p).map(([id,s])=>({project:workName(id),families:s.lines,reviewed:s.mem.filter(r=>r.state===1)}))}
 }
 function season(p){
  const ds=dossiers.filter(d=>d.p===p),history=ds.flatMap(d=>d.history.map(v=>[esc(d.title),v.version,esc(v.label),esc(v.why),esc(v.feedback.map(x=>x.note).join('；')||'待跟踪')]))
@@ -1901,8 +1934,217 @@ function adjustFromChat(q){
  sess.turns.push(t);sess.art=sess.turns.length-1;sess.draft='';sess.skill=null;sess.browser=false;tab=0;hide();render();return true
 }
 
+const coreStats={"single":{"北点":{"列":["材料","校正均值","标准误","LSD","Duncan"],"数据":[["B01",750.0,2.6426,"a","a"],["B02",725.0,2.6426,"b","b"],["B03",702.0,2.6426,"c","c"],["B04",660.0,2.6426,"e","e"],["BCK",688.0,2.6426,"d","d"]],"地点":"北点","均值":705.0,"变异系数百分比":0.649236,"遗传力":0.994117,"误差自由度":8,"F":169.976134,"P":9.060618422207511e-08},"东点":{"列":["材料","校正均值","标准误","LSD","Duncan"],"数据":[["B01",706.0,2.655184,"a","a"],["B02",712.0,2.655184,"a","a"],["B03",675.0,2.655184,"c","c"],["B04",696.0,2.655184,"b","b"],["BCK",678.0,2.655184,"c","c"]],"地点":"东点","均值":693.4,"变异系数百分比":0.663241,"遗传力":0.974062,"误差自由度":8,"F":38.553191,"P":2.841239481732316e-05},"南点":{"列":["材料","校正均值","标准误","LSD","Duncan"],"数据":[["B01",715.0,3.490463,"b","b"],["B02",736.0,3.490463,"a","a"],["B03",717.0,3.490463,"b","b"],["B04",667.0,3.490463,"c","c"],["BCK",653.0,3.490463,"d","d"]],"地点":"南点","均值":697.6,"变异系数百分比":0.866637,"遗传力":0.990405,"误差自由度":8,"F":104.22435,"P":6.188741532575648e-07},"西点":{"列":["材料","校正均值","标准误","LSD","Duncan"],"数据":[["B01",704.0,2.572288,"a","a"],["B02",707.0,2.572288,"a","a"],["B03",681.0,2.572288,"c","c"],["B04",694.0,2.572288,"b","b"],["BCK",677.0,2.572288,"c","c"]],"地点":"西点","均值":692.6,"变异系数百分比":0.643277,"遗传力":0.963097,"误差自由度":8,"F":27.098237,"P":0.00010545361371327999}},"raw":[["B01","北点",1,742],["B01","北点",2,747],["B01","北点",3,761],["B01","东点",1,693],["B01","东点",2,704],["B01","东点",3,721],["B01","南点",1,708],["B01","南点",2,716],["B01","南点",3,721],["B01","西点",1,692],["B01","西点",2,706],["B01","西点",3,714],["B02","北点",1,710],["B02","北点",2,726],["B02","北点",3,739],["B02","东点",1,703],["B02","东点",2,716],["B02","东点",3,717],["B02","南点",1,722],["B02","南点",2,741],["B02","南点",3,745],["B02","西点",1,699],["B02","西点",2,702],["B02","西点",3,720],["B03","北点",1,691],["B03","北点",2,696],["B03","北点",3,719],["B03","东点",1,670],["B03","东点",2,672],["B03","东点",3,683],["B03","南点",1,707],["B03","南点",2,715],["B03","南点",3,729],["B03","西点",1,666],["B03","西点",2,680],["B03","西点",3,697],["B04","北点",1,653],["B04","北点",2,660],["B04","北点",3,667],["B04","东点",1,684],["B04","东点",2,697],["B04","东点",3,707],["B04","南点",1,661],["B04","南点",2,658],["B04","南点",3,682],["B04","西点",1,683],["B04","西点",2,699],["B04","西点",3,700],["BCK","北点",1,674],["BCK","北点",2,692],["BCK","北点",3,698],["BCK","东点",1,670],["BCK","东点",2,672],["BCK","东点",3,692],["BCK","南点",1,640],["BCK","南点",2,661],["BCK","南点",3,658],["BCK","西点",1,670],["BCK","西点",2,675],["BCK","西点",3,686]],"anova":{"列":["变异来源","自由度","平方和","均方","F","P"],"数据":[["环境 Environment",3,1448.85,482.95,3.720724,0.01887366414398861],["基因型 Genotype",4,22278.9,5569.725,42.910054,5.828670879282072e-14],["基因型×环境 G×E",12,12615.9,1051.325,8.099576,2.0651637278046309e-07],["误差 Error",40,5192.0,129.8,null,null],["总变异 Total",59,41535.65,null,null,null]],"方法":"joint_anova_fixed_effects_type1"},"blup":{"列":["材料","原始均值","BLUP 均值","效应","可靠度"],"数据":[["B02",720.0,715.686908,18.536908,0.648995],["B01",718.75,714.672854,17.522854,0.648995],["B03",693.75,694.391773,-2.758227,0.648995],["B04",679.25,682.628746,-14.521254,0.648995],["BCK",674.0,678.369719,-18.780281,0.648995]],"迭代次数":34,"已收敛":true,"方法":"em_reml_henderson_mme"}}
+
+// HAIant 教学试验 B（人工构造，不与 M 系列拼接）
+function sharedAnalysis(kind,site='北点'){
+ const sample=kind==='anova'?coreStats.anova:kind==='blup'?coreStats.blup:Object.hasOwn(coreStats.single,site)?coreStats.single[site]:null
+ if(!sample||!['single','anova','blup'].includes(kind))throw Error('invalid statistic')
+ return {...sample,说明:'主项目 Python 统计模块离线计算 · 玉米独立合成 B 组，4 点 × 5 材料 × 3 重复（公斤/亩）。禁止与 M 系列拼接，不能作为实际晋级依据。'}
+}
+function stabilityTable(sites=['北','东','南','西'],weight=30,limit=2){
+ const all=['北','东','南','西'],s=[...new Set(sites)].map(v=>all.indexOf(v))
+ if(!s.length||s.includes(-1)||!Number.isInteger(weight)||weight<0||weight>100||!Number.isInteger(limit)||limit<1||limit>4)throw Error('invalid ranking')
+ const rows=P.stats.filter(r=>r[0]!=='CK').map(([id,,,v])=>{const a=s.map(i=>v[i]);return [id,a.reduce((a,b)=>a+b)/a.length,Math.max(...a)-Math.min(...a)]})
+ const norm=(r,k)=>{const x=rows.map(v=>v[k]),lo=Math.min(...x),diff=Math.max(...x)-lo;return diff?(r[k]-lo)/diff:.5}
+ const w=s.length>1?weight:0
+ for(const r of rows)r.push(norm(r,1)*(100-w)+(1-norm(r,2))*w)
+ rows.sort((x,y)=>y[3]-x[3]||y[1]-x[1]||x[0].localeCompare(y[0]))
+ return {试点:s.map(i=>all[i]).join('、'),稳定性权重百分比:w,列:['材料','均产','极差','综合分','候选'],数据:rows.map((r,i)=>[r[0],+r[1].toFixed(2),r[2],+r[3].toFixed(2),i<limit?'是':'否']),说明:'玉米 M 系列，公斤/亩。均产正向、极差反向归一化。单点权重归零。仅辅助复验排序。'}
+}
+
+
+// Additional project tools. Files and editable records stay inside this tab.
+const extraCatalog=[
+ ['单点统计','区组校正、遗传力、LSD 和 Duncan 分组','专业统计','/单点','Calculator','示例实算'],
+ ['联合方差分析','比较环境、基因型与互作效应','专业统计','/联合方差','ChartNoAxesCombined','示例实算'],
+ ['BLUP 预测','混合模型、收缩估计与可靠度','专业统计','/BLUP','ChartScatter','示例实算'],
+ ['复验排序','自选试点、名额和稳定性权重','专业统计','/复验','SlidersHorizontal','本地计算'],
+ ['世代与南繁','选系建档、试验地点、世代推进记录','育种科研','/南繁','Sprout','本页台账'],
+ ['亲本系谱','查看选系上下代与三代亲缘关系','育种科研','/系谱','Dna','本页关系'],
+ ['证据关系','按材料编号回查文献、决策和任务','知识与协作','/关系','BookOpen','编号关联'],
+ ['科研写作','根据决策、分析和出处生成 Word 草稿','知识与协作','/写作','PencilLine','本地导出'],
+ ['项目经验','保留依据、人工复核、引用和撤回','知识与协作','/经验','Bookmark','仅本页'],
+ ['工具调用记录','核查模型回答、工具结果和来源','知识与协作','/记录','History','本页记录'],
+ ['增广试验布置','按材料和区组数量编制种植表','育种科研','/增广','LayoutGrid','本地计算']
+]
+extraCatalog.forEach(([name,desc,c,cmd,icon],j)=>{registry.push([name,desc,c,cmd,icon,j+21]);skills.push(name);artTitles.push(name)})
+const publicScopes=new Map()
+function extensionState(){
+ const p=scopeID()
+ if(!publicScopes.has(p)){
+ const code=['S','G','R','O'][workP(p)]
+ const lines=Array.from({length:7},(_,j)=>({id:code+'X0'+(j+1),site:'合成示范圃',gen:j<4?1:j<6?2:3,parents:j<4?[]:j===4?[0,1]:j===5?[2,3]:[4,5],records:[]}))
+ publicScopes.set(p,{lines,mem:[],pick:6,templates:[],mode:0})
+ }
+ return publicScopes.get(p)
+}
+const extButton=(id,label=skills[id])=>item('useTool',ico(byId(id)[4])+label,id,'pill')
+function extrasRoute(s){
+ if(/南繁|世代推进|选系台账/.test(s))return 25
+ if(/系谱|亲缘关系/.test(s))return 26
+ if(/证据关系|材料关系图/.test(s))return 27
+ if(/起草.{0,6}(简报|复盘|项目报告)|导出.{0,4}Word/i.test(s))return 28
+ if(/项目经验|经验库/.test(s))return 29
+ if(/调用记录|审计回放/.test(s))return 30
+ if(/增广(田间|设计|试验)/.test(s)&&sess.model!==2)return 31
+ if(sess.model===2)return -1
+ if(/BLUP|混合模型预测/i.test(s))return 23
+ if(/联合方差|联合ANOVA/i.test(s))return 22
+ if(/单点统计|LSD|Duncan|遗传力|单点校正/i.test(s))return 21
+ if(/复验排序|调整稳定性权重/.test(s))return 24
+ return -1
+}
+function extensionOpen(i,s=''){
+ if(i<=23)return previewStat(i,Math.max(0,siteNames.findIndex(n=>s.includes(n))))
+ if(i===24){
+ const p=scopeID()||1
+ return openFile(dossiers.find(d=>d.kind==='corn'&&d.p===p)||newFile(p,'corn','玉米材料复验排序','调整试点权重与复验名额。',2,4))
+ }
+ if(i===25||i===26)return showNursery(i)
+ if(i===27)return graphPanel(s.match(/[A-Z]{1,2}\d{2,3}/i)?.[0])
+ if(i===28)return reportPanel()
+ if(i===29)return recallPanel()
+ if(i===30)return trailPanel()
+ if(i===31)return augmented()
+}
+function previewStat(i,j){
+ const val=sharedAnalysis(['single','anova','blup'][i-21],siteNames[j])
+ const intro=i===21?'随机完全区组 · 校正均值，同一方法下共享字母表示差异未达 0.05 显著水平。':i===22?'单年固定效应 · Type I 顺序平方和。互作显著时需回到各试点判断。':'EM-REML 混合模型 · 预测向总体均值收缩，仍需结合田间证据。'
+ const details=Object.entries(val).filter(([k])=>!['列','数据','说明'].includes(k)).map(([k,v])=>k+' '+(typeof v==='boolean'?'是':v)).join(' · ')
+ const extra=table(val.列,val.数据.map(r=>r.map(x=>x??'—')))+`<p class="fine">${details}</p>`
+ const tools=[21,22,23].map(k=>item('pickStat',skills[k],k,k===i?'on':'pill')).join('')
+ const raw=workButtonRaw()
+ show('statCore',skills[i],`<div class="workbtns">${tools}</div><p class="fine">${val.说明}</p>${i===21?'<div class="workbtns">'+siteNames.map((s,k)=>item('pickSite',s,k,k===j?'on':'pill')).join('')+'</div>':''}<div class="advice">${intro}</div>${extra}<div class="workbtns">${item('saveStat','放入对话',i,'primary','data-site="'+j+'"')}${raw}${health==='up'?item('askStat','请 DeepSeek 解读',i,'pill','data-site="'+j+'"'):''}</div>`,true)
+ return {val,extra,intro}
+}
+const workButtonRaw=()=>button('statRaw',ico('Download')+'原始 60 行 CSV','pill')
+function showNursery(i=25){
+ const a=extensionState(),f=a.lines[a.pick]
+ const branch=(id,level)=>{
+ const x=a.lines[id]
+ return `<div class="treebranch">${item('ancestor','<b>'+esc(x.id)+'</b><small> F'+x.gen+'</small>',id,'nodework')}${level<2&&x.parents.length?'<div>'+x.parents.map(n=>branch(n,level+1)).join('')+'</div>':''}</div>`
+ }
+ const kids=a.lines.map((x,j)=>x.parents.includes(a.pick)?item('ancestor',esc(x.id),j,'pill'):'').join('')
+ const sel=`<label>选系编号<select id="familySelect" data-pane="${i}">${opts(a.lines.map(x=>esc(x.id)),a.pick)}</select></label>`
+ const history=table(['世代','基地或季别','选留说明'],[[f.gen-f.records.length,esc(f.site),'建档'],...f.records.map(r=>[r.gen,esc(r.site),esc(r.note)])])
+ show('nursery',skills[i],`<p class="fine">${esc(workName(scopeID()))} · 独立教学台账，亲缘来自登记信息，非基因组推断。</p><div class="workbtns">${extButton(25)}${extButton(26)}${button('addFamily','新建选系','primary')}</div>${sel}${i===26?'<div class="treewrap">'+branch(a.pick,0)+'</div><p>已登记子代</p>'+(kids||'<small>暂无</small>'):`<div class="advice">${esc(f.id)} · 当前 F${f.gen} · ${esc(f.records.at(-1)?.site||f.site)}</div>${history}<div class="workbtns">${button('advanceFamily','登记下一世代','primary')}${button('familyCsv','导出台账','pill')}</div>`}`,true)
+}
+function familyForm(add){
+ const a=extensionState(),l=['未登记',...a.lines.map(x=>esc(x.id))]
+ show('familyEdit',add?'新建选系':'推进世代 · '+esc(a.lines[a.pick].id),`<div class="form">${add?`<label>选系编号<input id="lineCode" maxlength="24"></label><div class="splitwork"><label>母本<select id="mother">${opts(l,0)}</select></label><label>父本<select id="father">${opts(l,0)}</select></label></div>`:`<label>F${a.lines[a.pick].gen} → F${a.lines[a.pick].gen+1} · 选留依据<input id="lineWhy" maxlength="200"></label>`}<label>基地与季别<input id="lineSite" maxlength="70" placeholder="例如，三亚 · 冬季"></label><small id="familyErr"></small>${item('familySave','仅在本页登记',+add,'primary')}</div>`)
+}
+function graphPanel(code){
+ const p=scopeID(),docs=allDocs(),key=(code||['C01','M02','C01','O01'][workP(p)]).trim().toUpperCase()
+ const tokens=x=>Array.from(String(x).toUpperCase().matchAll(/(?:^|[^A-Z0-9])([A-Z]{1,4}[0-9]{1,6})(?![A-Z0-9])/g),m=>m[1])
+ const linked=x=>tokens(x).includes(key),items=[]
+ for(const [j,d] of docs.entries()){
+ const part=d.parts.find(v=>linked(v.text));if(part)items.push(item('doc',`<b>资料 · ${esc(d.name)}</b><small>${esc(part.where)} · ${esc(part.text.slice(Math.max(0,part.text.toUpperCase().indexOf(key)-20),part.text.toUpperCase().indexOf(key)+60))}</small>`,j,'relcard'))
+ }
+ dossiers.filter(deskVisible).filter(d=>linked(d.title+' '+d.summary+' '+d.history.map(x=>x.target).join(' '))).forEach(d=>items.push(item('decide','<b>决策 · '+esc(d.title)+'</b><small>'+esc(lastRecord(d)?.label||'待判断')+'</small>',d.key,'relcard')))
+ todo.forEach((t,j)=>{if(visibleTask(t)&&linked(t.name+' '+t.note))items.push(item('todo','<b>任务 · '+esc(t.name)+'</b><small>'+esc(t.user)+' · '+phases[t.state]+'</small>',j,'relcard'))})
+ const choices=[...new Set(docs.flatMap(x=>tokens(x.parts.slice(0,6).map(a=>a.text).join(' '))))].slice(0,9)
+ show('relations','材料与证据',`<p class="fine">按材料编号精确关联本页资料、决策和任务。尚未连接生产图谱。</p><div class="workbtns">${choices.map((x,i)=>item('relationId',x,i,x===key?'on':'pill','data-ref="'+x+'"')).join('')}</div><div class="splitwork"><input id="relationKey" value="${esc(key)}" maxlength="16" aria-label="材料号">${button('relationSearch','查询关系','primary')}</div><h4>${esc(key)} · ${items.length} 处关联</h4><div class="rels">${items.join('')||'暂无相同编号，试试其他材料。'}</div>`,true)
+}
+function recallPanel(){
+ const a=extensionState()
+ show('experience','项目经验',`<p class="fine">${esc(workName(scopeID()))} · 只保存在本页。不会自动写回模型或成为正式技能。</p><div class="form"><label>经验与适用条件<textarea rows="2" id="recallNote" maxlength="500"></textarea></label><label>可复核的出处<input id="recallRef" maxlength="160" placeholder="原始观测号、文件名或决定版本"></label>${button('recordMemory','保存草稿','primary')}</div>${a.mem.map((r,k)=>`<div class="recordline"><b>${esc(r.note)}</b><small>${esc(r.ref)} · ${['待复核','本人已复核','已撤回'][r.state]}</small><div class="workbtns">${r.state===0?item('acceptMemory','本人确认',k,'pill'):''}${r.state===1?item('citeMemory','作为摘录放入对话',k,'pill'):''}${r.state!==2?item('undoMemory','撤回',k,'pill'):''}</div></div>`).join('')}`,true)
+}
+function trailPanel(){
+ const rows=outputs()
+ show('traceAll','工具与依据',`<p class="fine">本页回答按时间排列。返回原回答可继续核对产物。</p>${rows.map(({n,j,t})=>item('goTrace',`<small>${workDate(t.stamp)} · ${t.live?'DeepSeek 实时':t.local?'本地工具':'示例演示'}</small><b>${esc(t.q.slice(0,75))}</b><small>${esc(t.trace||'无外部工具')}</small>`,n,'relcard','data-index="'+j+'"')).join('')||'<p>暂无回答。</p>'}`)
+}
+function augmented(){
+ show('aug','增广设计 · 试验草案',`<p>对照在每个区组出现一次，每份测试材料只出现一次。</p><div class="form">${[['测试材料数',12,500],['对照数',2,20],['区组数',3,30]].map(([t,v,max],i)=>'<label>'+t+'<input type="number" id="aug'+i+'" value="'+v+'" min="'+(i===2?2:1)+'" max="'+max+'"></label>').join('')}<small id="augError"></small>${button('augMake','生成小区表','primary')}</div>`)
+}
+function reportPanel(){
+ const p=scopeID(),a=extensionState(),rows=outputs().slice(0,8),vs=dossiers.filter(deskVisible).filter(decided)
+ const draft=['一、项目目标',p?projectDetail(p).goal:'请填写本次讨论范围。','二、分析结果',...rows.flatMap(({t},i)=>['['+(i+1)+'] '+t.q.slice(0,80),t.text.slice(0,620),'来源 · '+(t.trace||'需补充')]),...(!rows.length?['待补充实验依据。']:[]),'三、决定与下一步',...vs.map(d=>{const r=lastRecord(d);return d.title+' · 第 '+r.version+' 版 · '+r.label+'。'+r.why+'。'+r.who+' · '+r.follow}),...todo.filter(t=>visibleTask(t)&&t.state!==2).slice(0,7).map(t=>'待办 · '+t.name+'（'+t.user+'）'),'四、仍需核实',...dossiers.filter(deskVisible).filter(d=>!decided(d)).map(d=>d.title),'以上来自体验页。预置试验均为合成数据，不能用于正式签发。'].join('\n')
+ a.original=draft
+ show('reportDraft','科研写作 · 项目简报',`<p class="fine">从当前范围最近八项产物、已确认决定和待办起草。请逐条核对再导出。</p><div class="form"><input id="paperName" maxlength="95" value="${esc(a.docTitle||workName(p)+' · 阶段简报')}" aria-label="标题"><textarea id="paperBody" rows="12" maxlength="18000">${esc(a.body??draft)}</textarea><div class="workbtns">${button('docxOut','导出 Word','primary')}${button('paperSave','保存到对话','pill')}${button('refreshDraft','按最新记录重建','pill')}</div><p id="paperStatus" role="status"></p></div>`,true)
+}
+async function docxBlob(title,body){
+ await loadOffice()
+ const z=new window.JSZip(),ns='http://schemas.openxmlformats.org/'
+ const para=(txt,size,bold=false)=>'<w:p><w:pPr><w:spacing w:after="150"/></w:pPr><w:r><w:rPr>'+(bold?'<w:b/>':'')+'<w:color w:val="'+(bold?'175C46':'233F34')+'"/><w:sz w:val="'+size+'"/></w:rPr><w:t xml:space="preserve">'+esc(txt.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,''))+'</w:t></w:r></w:p>'
+ z.file('[Content_Types].xml','<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
+ z.file('_rels/.rels','<Relationships xmlns="'+ns+'package/2006/relationships"><Relationship Id="rId1" Type="'+ns+'officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')
+ z.file('word/document.xml','<w:document xmlns:w="'+ns+'wordprocessingml/2006/main"><w:body>'+para(title,34,true)+para('智然体 HAIant   /   体验草稿   /   人工复核后使用',20)+body.split('\n').map(x=>/^[一二三四]、/.test(x)?para(x,26,true):para(x,22)).join('')+'</w:body></w:document>')
+ return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})
+}
+
+
+function extensionAction(k,n,b){
+ const p=scopeID()
+ switch(k){
+ case 'pickStat':previewStat(n,0);break
+ case 'pickSite':previewStat(21,n);break
+ case 'statRaw':workCSV('B组-合成教学小区',[['材料','地点','区组','公斤/亩'],...coreStats.raw]);break
+ case 'saveStat':{
+ const {val,extra,intro}=previewStat(n,+b.dataset.site)
+ if(!p){if(sess.turns.length)projectStart(1);else sess.scope=1}
+ appendOutput(n,skills[n]+' · 教学 B 组'+(val.地点||''),intro,extra,val.说明,'',[val.列,...val.数据]);break}
+ case 'askStat':{
+ const q='解读玉米教学 B 组'+(n===21?siteNames[+b.dataset.site]:'')+skills[n]+'，指出适用范围。'
+ hide();projectStart(1,p>3?p:0);sess.draft=q;render();acceptLive();break}
+ case 'ancestor':extensionState().pick=n;showNursery(26);break
+ case 'familyCsv':workCSV('世代台账',[['编号','当前世代','地点','母本','父本'],...extensionState().lines.map(f=>[f.id,'F'+f.gen,f.records.at(-1)?.site||f.site,...f.parents.map(i=>extensionState().lines[i].id)])]);break
+ case 'addFamily':case 'advanceFamily':familyForm(k==='addFamily');break
+ case 'familySave':{
+ const a=extensionState(),site=$('lineSite').value.trim()
+ if(!site)return $('lineSite').focus()
+ if(n){
+ const id=$('lineCode').value.trim(),m=+$('mother').value,f=+$('father').value
+ if(!id||a.lines.some(x=>x.id.toUpperCase()===id.toUpperCase())||!!m!==!!f||m&&m===f){$('familyErr').textContent='请用不重复的编号。双亲应同时登记且不同，或同时留空。';break}
+ a.lines.push({id,site,parents:m?[m-1,f-1]:[],gen:1,records:[]});a.pick=a.lines.length-1
+ }else{
+ const line=a.lines[a.pick],note=$('lineWhy').value.trim()
+ if(!note)return $('lineWhy').focus()
+ line.records.push({site,note,gen:++line.gen})}
+ deskMsg(p,n?'建档':'登记下一代',a.lines[a.pick].id+' · '+site);showNursery();break}
+ case 'relationId':graphPanel(b.dataset.ref);break
+ case 'relationSearch':graphPanel($('relationKey').value);break
+ case 'recordMemory':{
+ const note=$('recallNote').value.trim(),ref=$('recallRef').value.trim()
+ if(!note)return $('recallNote').focus()
+ if(!ref)return $('recallRef').focus()
+ extensionState().mem.push({note,ref,state:0});recallPanel();break}
+ case 'acceptMemory':case 'undoMemory':{
+ const a=extensionState().mem[n]
+ if(a.state===2)break
+ a.state=k==='undoMemory'?2:1;deskMsg(p,'项目经验',a.state===2?'撤回':'本人复核');recallPanel();break}
+ case 'citeMemory':{
+ const m=extensionState().mem[n];if(m.state===1)appendOutput(29,'查阅项目经验',m.note,'<p>来源 · '+esc(m.ref)+'</p>','人工摘录 · 不自动复用');break}
+ case 'goTrace':{const s=sessions[n];s.art=+b.dataset.index;s.browser=false;chooseSession(s);scrollTurn(s.art);break}
+ case 'augMake':{
+ const [a,c,z]=[0,1,2].map(i=>+$('aug'+i).value)
+ if(![a,c,z].every(Number.isInteger)||a<1||a>500||c<1||c>20||z<2||z>30||a<z){$('augError').textContent='材料 2–500，对照 1–20，区组 2–30 且不得多于测试材料。';return}
+ const rows=[];let seq=0
+ for(let i=0;i<z;i++){
+ for(let j=0;j<c;j++)rows.push([i+1,j+1,'CK'+(j+1)])
+ for(let j=0;j<Math.floor(a/z)+(i<a%z?1:0);j++)rows.push([i+1,c+j+1,'T'+String(++seq).padStart(2,'0')])
+ }
+ const head=['区组','区内序号','材料']
+ appendOutput(31,'增广设计 · '+a+' 份、'+z+' 区组',rows.length+' 个小区。示例顺排，正式下田前需随机化。',table(head,rows.slice(0,20)),'每区组重复 '+c+' 份对照，测试材料不重复。预览前 20 行。','',[head,...rows]);break}
+ case 'refreshDraft':$('paperBody').value=extensionState().original;extensionState().body=$('paperBody').value;break
+ case 'paperSave':case 'docxOut':{
+ const title=$('paperName').value.trim(),body=$('paperBody').value.trim()
+ if(!title||!body)return
+ if(k==='paperSave')appendOutput(28,title,body,'','本页汇编 · 人工复核草稿')
+ else{const status=$('paperStatus');status.textContent='正在生成…';docxBlob(title,body).then(blob=>{const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='智然体-阶段简报.docx';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent='已生成 Word 草稿。'}).catch(()=>status.textContent='无法加载文档组件，文字已保留。')}
+ break}
+ default:return false
+ }
+ return true
+}
+document.addEventListener('change',e=>{if(e.target.id==='familySelect'){extensionState().pick=+e.target.value;showNursery(+e.target.dataset.pane)}})
+document.addEventListener('input',e=>{
+ if(e.target.id==='paperBody')extensionState().body=e.target.value
+ if(e.target.id==='paperName')extensionState().docTitle=e.target.value
+})
+
 function integrated(k,n,b){
- if(workAction(k,n,b))return true
+ if(extensionAction(k,n,b)||workAction(k,n,b))return true
  const cat=b.dataset.cat,t=sess.turns[n]
  switch(k){
  case 'market':market();break
