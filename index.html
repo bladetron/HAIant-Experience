@@ -315,6 +315,38 @@ progress{display:block;appearance:none;width:100%;height:6px;border:0;margin-top
 @media(max-width:580px){.treebranch{gap:12px}.nodework{font-size:12px;padding:6px;flex-direction:column;gap:1px}.extrabar button{font-size:13px;padding:6px 9px}}
 
 .trialbox{line-height:1.6;overflow-wrap:anywhere;min-width:0}.trialbox label{display:block;margin:12px 0;color:#27483d;font-weight:550}.trialbox textarea,.trialbox select{display:block;width:100%;min-width:0;max-width:100%;font:400 15px/1.55 inherit;color:inherit;background:white;padding:10px;border:1px solid #d7e3dd;border-radius:12px;margin:5px 0}.trialbox input[type=checkbox]{width:auto;accent-color:#246749}.trialbox small,.trialdesk small{font-size:13px;color:#506960}.trialbox summary{cursor:pointer;padding:10px 0;color:#935214}.trialbox .scroll{max-height:280px;overflow:auto}.trialbox #trialHint{color:#975020}.trialSites{display:flex;flex-wrap:wrap;gap:8px}.trialSites label{margin:0;background:#eef5ef;padding:6px 12px;border-radius:12px}.trialdesk{overflow-wrap:anywhere}.start .trialentry{margin:8px auto 0;font-size:13px;color:#2b6754;display:inline-flex;align-items:center;gap:5px;background:transparent;padding:8px 12px;border:0}.trialentry svg{width:16px;height:16px}@media(max-width:580px){.trialbox textarea,.trialbox select{font-size:16px}.trialbox button,.trialbox .filepick{min-height:42px}.trialbox .workbtns{flex-wrap:wrap}}
+.ff{--ink:#173e34;--accent:#11624e;--line:#dfe9e4;color:var(--ink);overflow-wrap:anywhere;font-size:15px;line-height:1.56}
+.ff .paper,.ff .deskstack,.ffdata,.ffgrid>*{min-width:0}
+.ff .paper{padding:clamp(14px,2vw,24px);border:1px solid var(--line);border-radius:19px;background:var(--surface,#fff)}
+.fftop,.ffnotice,.ffbar,.ffrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.fftop select,.fftop input{width:auto;max-width:100%}
+.ff .worktitle{gap:12px;margin:12px 0;align-items:center;flex-wrap:wrap}
+.ffgrid{display:grid;gap:16px;grid-template-columns:minmax(0,2fr) minmax(245px,1fr);align-items:start}
+.ffnotice{border-radius:17px;padding:17px 21px;background:linear-gradient(110deg,#e2f1e6,#f2f6e8);justify-content:space-between;margin:16px 0}
+.ffnotice strong{font-size:18px;letter-spacing:-.3px}
+.ff small,.ffrow small{display:block;font-size:13px;font-weight:400;color:#577369;margin:5px 0}
+.ffrow{width:100%;background:none;color:var(--accent);font-size:14px;text-align:left;border:none;border-top:1px solid var(--line);padding:13px 0;justify-content:space-between;cursor:pointer}
+.ffrow:hover,.fflink:hover{text-decoration:underline}
+.ffrow span{min-width:0;flex:1;overflow-wrap:anywhere}.ffrow b{font-size:15px;color:#21483d}
+.ff .ffcheck{display:flex;align-items:center;gap:9px;font-weight:450;padding:9px;background:#f5f8f5;border-radius:10px;margin:6px 0}
+.ff .ffcheck input{width:19px;flex-shrink:0;height:19px;margin:0}
+.ff input:not([type=checkbox]),.ff textarea,.ff select{font:inherit;font-size:15px;color:inherit;padding:10px 12px;border-radius:12px;border:1px solid #d1dfd7;background:white;min-width:0}
+.ff label:not(.ffcheck)>input:not([type=checkbox]){display:block;width:100%;margin-top:5px}
+.ffbar{margin:12px 0}.ffbar input{flex:1}
+.ff .scroll{max-height:55vh;overflow:auto}.ff th{position:sticky;top:0;background:#f4f8f5;z-index:1}
+.ff .fflink{padding:4px 0;border:0;color:var(--accent);background:transparent;font:inherit;font-weight:650;text-align:left;cursor:pointer}
+.ffpair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ffpair>*{min-width:0}
+.ff .ffdiff{margin:16px 0;padding:12px 15px;border-left:3px solid #7aab91;background:#f3f8f3;border-radius:0 13px 13px 0}
+.ff h3{font-size:17px}.ff p{margin:10px 0;white-space:pre-wrap}
+.fftask{border-top:1px solid var(--line);padding:17px 0 6px}.fftask .line{gap:10px;justify-content:space-between;flex-wrap:wrap}
+.ffstatus,.ffgreen{color:#146547;background:#e5f3e8;border-radius:8px;padding:4px 8px;font-size:13px}
+.ffstatus.warn,.ffwarn,#ffErr{color:#96511c}.ffstatus.warn{background:#fff0d9}
+.ff summary{cursor:pointer}.ff [hidden]{display:none!important}
+body:has(.ffguest){overflow:auto;background:#f4f8f4;display:block;height:auto}
+.ffguest{display:block;width:min(100%,600px);padding:20px;margin:4vh auto;height:auto;overflow:visible}
+.ffguest button{cursor:pointer}
+@media(max-width:940px){.ffgrid{grid-template-columns:minmax(0,1fr)}.ff .worktabs{overflow:auto}.ff .worktabs>*{white-space:nowrap}.ff .line{align-items:flex-start;gap:8px;flex-wrap:wrap}.ff .worktitle{display:block}.ffnotice{padding:16px}.fftop select{max-width:65%}}
+@media(max-width:560px){.ff input:not([type=checkbox]),.ff select,.ff textarea{font-size:16px}.ff .ffpair{grid-template-columns:minmax(0,1fr);gap:0}.ff .ffbar button,.ff .fftop button,.ff .primary{min-height:41px}.ffguest{margin:0 auto;padding:12px}.ff .worktabs{gap:14px}.ff .ffnotice .primary{width:100%}.ff .worktitle h1{font-size:23px}.ff .ffbar{gap:7px}.ffbar input{width:100%}.ff .ffrow{font-size:13px}}
 </style></head>
 <body spellcheck="false"><div id="app"><aside id="left" aria-label="项目与对话"></aside><div id="center"><header id="top"></header><main id="main"><noscript>请启用 JavaScript 后使用智然体。</noscript></main></div><aside id="right" aria-label="产物与浏览器"></aside><button id="mask" data-do="dismiss" aria-label="关闭侧栏"></button></div><dialog id="modal"></dialog><div id="deep" hidden><div><button id="back">返回智然体</button><span>独立案例内的会议草稿请在案例中单独导出</span></div><iframe title="水稻品比会完整案例" sandbox="allow-scripts allow-modals allow-downloads"></iframe></div><div id="msg" role="status"></div>
 <script>
@@ -596,7 +628,7 @@ function ask(s,forced=null){
 }
 
 function home(){
- return field+'<div class="start">'+seed+'<h1>今天，想研究什么？</h1>'+project()+compose()+suggest(prompts[sess.scope],true)+liveNote()+button('trialOpen',ico('Table2')+'核对我的试验表','trialentry')+'</div>'
+ return field+'<div class="start">'+seed+'<h1>今天，想研究什么？</h1>'+project()+compose()+suggest(prompts[sess.scope],true)+liveNote()+button('trialOpen',ico('Table2')+'核对我的试验表','trialentry')+fieldFlow.home()+'</div>'
 }
 function turn(t,j){
  if(t.local)return localTurn(t,j)
@@ -883,7 +915,7 @@ function exportArt(j){
  const text=['智然体 · '+artifactTitle(t),'合成演示数据 · '+names[t.p],t.q,t.text,el.textContent,t.trace,audit(t)].join('\n\n')
  download('智然体-'+artTitles[t.i]+'-'+(j+1)+'.txt',text)
 }
-function projectStart(p,custom=0){
+function projectStart(p,custom=0){fieldFlow.reset();
  const {model,depth}=sess
  sess=Object.assign(blank(p),{custom,model,depth})
  sessions.unshift(sess);tab=0;hide();render()
@@ -1060,7 +1092,7 @@ function liveAction(k,n){
 }
 skills.push('DeepSeek')
 artTitles.push('回答与依据')
-if(typeof location!=='undefined'&&location.protocol!=='file:'){
+if(typeof location!=='undefined'&&location.protocol!=='file:'&&!location.hash?.startsWith('#handoff=')){
  probeLive()
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!flight)probeLive()})
  setInterval(()=>{if(!document.hidden&&!flight&&!document.querySelector('#modal[open]')&&document.querySelector('.liveline'))probeLive()},30000)
@@ -1107,6 +1139,7 @@ function invoke(i,s=''){
  openStudio(i,s)
 }
 function matchLocal(s,forced){
+ if(/^\/(项目|试验项目|田间任务)$/.test(s.trim())){fieldFlow.listBooks();return true}
  if(/^(?:核对|检查|分析|导入|上传).{0,8}(?:我的|这张|自己的).{0,4}(?:产量表|试验表|试验数据)/.test(s)&&!s.includes('\n')){trialOpen();return true}
  if(s.includes('\n')&&/(材料|品种|品系|编号)/.test(s.split('\n')[0])&&/(试点|试验点|地点)/.test(s.split('\n')[0])&&/产量|亩产/.test(s.split('\n')[0])){trialOpen(s.replace(/^\/试验表\s*/,''));sess.draft='';if($('input'))$('input').value='';return true}
  if(forced!==null&&forced!==undefined)return false
@@ -1595,16 +1628,17 @@ function workOverview(){
  const p=scopeID(),pool=dossiers.filter(deskVisible),wait=pool.filter(d=>!decided(d)),issues=wait.filter(d=>['rice','rape','register','cross'].includes(d.kind))
  const all=ws.pane==='决策',groups=projects.slice(1).map((_,i)=>workGroup(i+1)).join('')
  const completed=pool.filter(decided).sort((a,b)=>lastRecord(b).at-lastRecord(a).at)
- return `${p&&!all?stagePanel(p):''}<div class="board"><div class="deskstack">${!all?trialDesk():''}<div class="paper workqueue"><div class="line"><h2>等我决策 <em>${wait.length}</em></h2>${all?button('workExport',ico('Download')+'导出记录','smallwork'):button('allDecisions','全部决策 '+ico('ArrowRight'),'smallwork')}</div>${wait.slice(0,all?wait.length:3).map(workLink).join('')||'<p class="fine">没有待决策事项，可以查看已记录的决定或发起新决策。</p>'}</div>
+ return `${p&&!all?stagePanel(p):''}<div class="board"><div class="deskstack"><div class="paper ff"><h3>我的试验项目</h3>${fieldFlow.wall()}</div>${!all?trialDesk():''}<div class="paper workqueue"><div class="line"><h2>等我决策 <em>${wait.length}</em></h2>${all?button('workExport',ico('Download')+'导出记录','smallwork'):button('allDecisions','全部决策 '+ico('ArrowRight'),'smallwork')}</div>${wait.slice(0,all?wait.length:3).map(workLink).join('')||'<p class="fine">没有待决策事项，可以查看已记录的决定或发起新决策。</p>'}</div>
  ${!p&&!all?`<div class="paper"><div class="line"><h3>进行中的项目</h3>${button('create',ico('Plus')+'新建','smallwork')}</div><div class="projecttiles">${groups}</div></div>`:''}
  ${completed.length?`<div class="paper"><h3>已记录的决定</h3>${completed.slice(0,all?completed.length:2).map(workLink).join('')}</div>`:''}
  ${issues.length&&!all?`<div class="paper"><h3>需要关注</h3>${issues.map(d=>item('decide',ico('CircleAlert')+esc(d.summary)+ico('ChevronRight'),d.key,'alertwork')).join('')}</div>`:''}</div>${workSide()}</div>`
 }
 function dashboard(){
+ if(fieldFlow.shown())return fieldFlow.board()
  if(opened&&opened.p!==scopeID())opened=null
  return `<section class="wide workdesk">${opened?decisionPage(opened):workHead()+(['概览','决策'].includes(ws.pane)?workOverview():workLedger())}<p class="deskfoot">体验版 · 预置数据为合成示例，操作仅当前页面有效，刷新前可导出记录。${button('workExport','导出工作记录','smallwork')}</p></section>`
 }
-function projectNav(p,pane='概览'){
+function projectNav(p,pane='概览'){fieldFlow.reset();
  opened=null;inspectStep=-1;tab=1;ws={pane,filter:-1};focusProject(p)
 }
 function openFile(d){
@@ -2334,7 +2368,7 @@ function trialResult(){
  const {res:r,source,task}=activeTrial
  const safeRows=rows=>rows.slice(0,60).map(row=>row.map(x=>esc(String(x))))
  const issues=r.issues.length?'<details '+(r.hold?'open':'')+'><summary>'+r.issues.length+' 项需核实，查看记录号</summary>'+table(issueCols,safeRows(r.issues))+'</details>':'<p>在所选范围内未发现缺测或重复编号冲突。</p>'
- show('trial','试验表核对结果','<div class="trialbox"><small>'+esc(source)+' · '+esc(r.sites.join('、'))+' · '+esc(r.unit)+' · 对照 '+esc(r.ck)+'</small><h3>'+esc(r.summary)+'</h3>'+issues+table(trialCols,safeRows(r.tableRows))+'<p class="fine">试点等权，仅描述统计。记录号对应导入后的非空记录。每表预览前 60 条，导出含完整清单。</p><label>下一步交给谁，核对什么？<textarea id="trialTask" maxlength="320" rows="2">'+esc(task)+'</textarea></label><div class="workbtns">'+button('trialSave','放入工作台','primary')+button('trialCSV','导出复核单','pill')+button('trialSites','更换试点','pill')+button('trialBack','修正原表','pill')+button('trialFeedback','反馈这一步','pill')+'</div><p class="fine">工作台只保留本项目最近一次核对，刷新后清空。交接前请导出，文件不自动发送。</p></div>',true)
+ show('trial','试验表核对结果','<div class="trialbox"><small>'+esc(source)+' · '+esc(r.sites.join('、'))+' · '+esc(r.unit)+' · 对照 '+esc(r.ck)+'</small><h3>'+esc(r.summary)+'</h3>'+button('ffBuild','建立项目，进入分析与决策','primary')+issues+table(trialCols,safeRows(r.tableRows))+'<p class="fine">试点等权，仅描述统计。记录号对应导入后的非空记录。每表预览前 60 条，导出含完整清单。</p><label>下一步交给谁，核对什么？<textarea id="trialTask" maxlength="320" rows="2">'+esc(task)+'</textarea></label><div class="workbtns">'+button('trialSave','暂放工作台','pill')+button('trialCSV','导出复核单','pill')+button('trialSites','更换试点','pill')+button('trialBack','修正原表','pill')+button('trialFeedback','反馈这一步','pill')+'</div><p class="fine">建立项目可在本机保存、比较批次、安排任务和收回反馈。暂放只保留本页最后一份，刷新后清空。</p></div>',true)
 }
 function trialExport(a){
  const r=a.res
@@ -2385,7 +2419,7 @@ function trialAction(k,n){
  return true
  }
  if(k==='trialCancel'){trialResult();return true}
- if(k==='trialSave'||k==='trialReplace'){trialBook.set(a.project,{...a});hide();tab=1;opened=null;ws.pane='概览';render()}
+ if(k==='trialSave'||k==='trialReplace'){fieldFlow.reset();trialBook.set(a.project,{...a});hide();tab=1;opened=null;ws.pane='概览';render()}
  if(k==='trialFeedback'){trialSurvey.job=1;hide();cur=12;tab=4;render()}
  return true
 }
@@ -2415,5 +2449,673 @@ function surveyMessage(){
 
 
 
-render()
+// Current project and each imported season are separate from demonstration sessions.
+const fieldFlow=(()=>{
+const E=esc, clone=x=>JSON.parse(JSON.stringify(x)), required=(ok,msg)=>{if(!ok)throw Error(msg)}
+const uid=()=>Array.from(window.crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')
+const stamp=()=>new Date().toISOString(), ymd=(days=0)=>{let d=new Date();d.setDate(d.getDate()+days);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+const fmt=s=>new Date(s).toLocaleString('zh-CN',{hour12:false})
+const txt=(id,max=180)=>String($(id)?.value||'').trim().slice(0,max)
+const err=m=>{const el=$('ffErr');if(el&&sheet.open){el.textContent=m;el.scrollIntoView?.({block:'nearest'})}else note(m)}
+const btn=(k,v,n=-1,c='pill')=>item('ff'+k,v,n,c)
+const mainBtn=(k,v,n)=>btn(k,v,n,'primary')
+const bar=(...a)=>'<div class="workbtns ffbar">'+a.join('')+'</div>'
+const box=(title,body,big=true)=>show('field',title,'<div class="ff trialbox">'+body+'<p role="alert" id="ffErr"></p></div>',big)
+const field=(id,label,v='',max=100,type='text')=>`<label>${label}<input id="${id}" type="${type}" maxlength="${max}" value="${E(v)}"></label>`
+const area=(id,label,v='',max=500)=>`<label>${label}<textarea id="${id}" rows="3" maxlength="${max}">${E(v)}</textarea></label>`
+const select=(id,label,values,n=0)=>`<label>${label}<select id="${id}">${opts(values.map(E),n)}</select></label>`
+const hint=s=>'<p class="fine">'+s+'</p>'
+const prefix='haiant.trial.v1.', books=new Map(), durable=new Set(), policies=['按均产','各点均不低于对照','按最弱试点的增量']
+let active='',pane='分析',focus='',current=-1,choose=null,ctx=null,proposed=null,guest=null,filter='全部',search='',page=0,polling=false
+const projectNow=()=>books.get(active)
+function valid(p){
+ required(p?.format===1&&/^[a-f0-9]{64}$/.test(p.id)&&typeof p.name==='string'&&p.name.length>0&&Number.isSafeInteger(p.rev),'无法识别这份项目文件。')
+ required(Array.isArray(p.lots)&&p.lots.length&&p.lots.length<=100&&['cards','tasks','decisions','events'].every(k=>Array.isArray(p[k])),'项目部分记录不完整。')
+ for(const b of p.lots){
+ required(Array.isArray(b.edits)&&typeof b.label==='string'&&typeof b.unit==='string'&&(!b.previous||(Array.isArray(b.previous.ids)&&Array.isArray(b.previous.plan?.sites))),'批次内容不完整。')
+ const t=readBatch(b)
+ required(Array.isArray(b.plan?.sites)&&b.plan.sites.length>0&&t.ids.includes(b.ck)&&b.plan.sites.every(s=>t.sites.includes(s))&&new Set(b.plan.sites).size===b.plan.sites.length&&Number.isInteger(b.plan.quota)&&b.plan.quota>=1&&b.plan.quota<=100&&Number.isFinite(b.plan.margin)&&[0,1,2].includes(b.plan.mode)&&(!t.label||t.label===b.unit),'项目中的对照或试点与原表不符。')
+ }
+ required(p.events.every(v=>typeof v?.action==='string')&&p.cards.every(c=>typeof c?.id==='string'),'档案或项目记录不完整。')
+ for(const t of p.tasks){
+ required(typeof t.id==='string'&&Number.isInteger(t.batch)&&p.lots[t.batch]&&Array.isArray(t.history)&&['待执行','待复核','已完成','已取消'].includes(t.status)&&Number.isSafeInteger(t.version)&&(!t.link||['id','token','owner','key'].every(k=>/^[a-f0-9]{64}$/.test(t.link[k]))),'任务记录损坏。')
+ if(t.status==='待复核'||t.reply)checkAnswer(t.reply)
+ }
+ for(const d of p.decisions)required(Number.isSafeInteger(d.version)&&Array.isArray(d.proposed)&&Array.isArray(d.issues)&&Array.isArray(d.ids)&&Array.isArray(d.rows)&&d.rows.every(Array.isArray)&&Number.isSafeInteger(d.batch)&&p.lots[d.batch]&&Array.isArray(d.plan?.sites),'决策快照损坏。')
+ return p
+}
+const saves=()=>{try{return window.localStorage}catch{return null}}
+function restore(){
+ const s=saves();if(!s)return
+ try{for(let i=0;i<s.length;i++){
+ const k=s.key(i);if(!k?.startsWith(prefix))continue
+ try{const p=valid(JSON.parse(s.getItem(k)));if(k===prefix+p.id){books.set(p.id,p);durable.add(p.id)}}catch{}
+ }}catch{}
+}
+function commit(p,action,save=durable.has(p.id)){
+ const before=books.get(p.id)
+ required(!before||before.rev===p.rev,'当前项目已有更新，请返回后重新操作。')
+ const v={...p,rev:p.rev+1,updated:stamp(),events:[...p.events,{at:stamp(),action}]}
+ if(save){
+ const s=saves();required(s,'当前浏览器不支持保存，请导出备份。')
+ const raw=s.getItem(prefix+p.id)
+ required(!durable.has(p.id)?!raw:raw&&JSON.parse(raw).rev===p.rev,'另一个页面已修改或移除此项目。请先备份当前页面，再刷新读取。')
+ try{s.setItem(prefix+p.id,JSON.stringify(v))}catch{throw Error('存储空间不足，本次未保存。请备份后释放空间或改为临时项目。')}
+ durable.add(v.id)
+ }
+ books.set(v.id,v)
+ return v
+}
+function change(msg,fn){
+ const p=clone(projectNow())
+ if(ctx&&sheet.open)required(ctx.id===p.id&&ctx.rev===p.rev,'项目已更新，请重新打开本步骤。')
+ fn(p);return commit(p,msg)
+}
+function makeBatch(a,label){
+ return {label,at:stamp(),source:a.source,note:a.task,raw:a.raw,ck:a.res.ck,unit:a.res.unit,edits:[],plan:{sites:a.res.sites.slice(),mode:0,quota:1,margin:0},previous:null}
+}
+function readBatch(b,version=b.edits.length){
+ const t=trialRead(b.raw)
+ for(const c of b.edits.slice(0,version)){
+ const n=c.row-2
+ required(Number.isSafeInteger(n)&&n>=0&&n<=t.cells.length,'记录编号超出原表。')
+ if(c.remove){delete t.cells[n];continue}
+ required(Array.isArray(c.after)&&c.after.length<=t.head.length&&c.after.every(v=>typeof v==='string'),'数据修订不完整。')
+ t.cells[n]=c.after.slice()
+ }
+ return t
+}
+function calculate(b,plan=b.plan,version=b.edits.length){
+ const t=readBatch(b,version),r=trialCompute(t,b.ck,plan.sites,b.unit)
+ const map=new Map()
+ t.cells.forEach((row,i)=>{
+ const id=row[t.m],site=row[t.s]
+ if(!map.has(id))map.set(id,new Map())
+ const group=map.get(id)
+ if(!group.has(site))group.set(site,[])
+ group.get(site).push({row:i+2,val:row[t.y],rep:row[t.r]||'',plot:row[t.head.findIndex(x=>/^(小区号|小区|地块|plot)$/i.test(x))]||''})
+ })
+ const per=(id,s)=>{const a=map.get(id)?.get(s)||[];return !a.length||a.some(v=>v.val==null||v.val===''||!Number.isFinite(+v.val))?null:a.reduce((x,y)=>x+Number(y.val),0)/a.length}
+ const rows=r.tableRows.map(([id,mean,delta,refs])=>{
+ const ok=!r.hold&&Number.isFinite(delta)&&id!==b.ck
+ const gains=ok?plan.sites.map(s=>per(id,s)-per(b.ck,s)):[]
+ const actual=ok?plan.sites.reduce((n,s)=>n+per(id,s),0)/plan.sites.length:0
+ const gain=ok?gains.reduce((n,x)=>n+x,0)/gains.length:0
+ const weakest=ok?Math.min(...gains):0,low=ok?tidy(weakest):'—',wins=gains.filter(v=>v>0).length
+ const eligible=ok&&gain>=plan.margin&&(plan.mode!==1||weakest>=0)
+ return {id,mean,delta,refs,eligible,ok,low,wins,actual,weakest}
+ })
+ const rank=rows.filter(x=>x.eligible).sort((a,b)=>(plan.mode===2?b.weakest-a.weakest:0)||b.actual-a.actual||a.id.localeCompare(b.id))
+ const chosen=rank.slice(0,plan.quota),ids=chosen.map(x=>x.id)
+ const bound=chosen.at(-1),next=rank[chosen.length]
+ const tie=!!(next&&bound&&bound.actual===next.actual&&(plan.mode!==2||bound.weakest===next.weakest))
+ return {r,t,map,per,rows,rank,ids,tie,sorted:[...rank,...rows.filter(x=>!x.eligible)]}
+}
+function explainPlan(p){return p.sites.join('、')+' · '+policies[p.mode]+' · 平均增量 ≥ '+p.margin+' · '+p.quota+' 个名额'}
+function planDiff(old,now){
+ const plus=now.filter(x=>!old.includes(x)),minus=old.filter(x=>!now.includes(x))
+ return '新入围 '+(plus.join('、')||'无')+'　移出 '+(minus.join('、')||'无')
+}
+const summary=(b,a)=>a.r.hold?'对照或记录归属有问题，请先复核':a.ids.length?'建议复验 '+a.ids.join('、'):'当前条件下没有材料入围'
+const localFlag=p=>durable.has(p.id)?'已保存在本机':'仅本页 · 刷新会丢失'
+function goto(id,p='分析',idx){
+ const v=books.get(id);required(v,'没有找到项目。')
+ active=id;current=idx??v.lots.length-1;pane=p;tab=1;opened=null;page=0;filter='全部';search='';ctx=null;hide();render()
+}
+function refresh(next=pane){goto(active,next,current)}
+function wall(){
+ const list=[...books.values()].sort((a,b)=>b.updated.localeCompare(a.updated))
+ return bar(mainBtn('Import','新建试验'),btn('List','已存项目 '+list.length))+list.slice(0,3).map(p=>{
+ const wait=p.tasks.filter(t=>t.status==='待复核').length,todo=p.tasks.filter(t=>t.status==='待执行').length
+ return btn('Open',`<span><b>${E(p.name)}</b><small>${E(p.crop)} · ${p.lots.length} 批试验 · ${localFlag(p)}</small></span><strong>${wait?'待复核 '+wait:todo?'待执行 '+todo:'打开'}</strong>`,[...books.keys()].indexOf(p.id),'ffrow')
+ }).join('')
+}
+function listBooks(){
+ box('我的试验项目',bar(mainBtn('Import','导入新试验'),filePicker('ffBackup','恢复项目文件','.json'))+hint('保存在此浏览器的项目仅在本设备、本站点可见。更换设备或清除浏览器数据前请先导出。')+([...books.values()].map((p,i)=>btn('Open',`<span><b>${E(p.name)}</b><small>${E(p.crop)} · ${E(fmt(p.updated))} · ${localFlag(p)}</small></span>打开`,i,'ffrow')).join('')||hint('尚未建立试验项目。可以先从带错样表开始。')))
+}
+function createBook(){
+ const a=activeTrial
+ if($("trialTask"))a.task=txt("trialTask",320)
+ required(a?.res&&a.project===scopeID(),'请重新核对当前试验表。')
+ const matches=[...books.values()]
+ const crop=['','玉米','水稻','油菜'][a.project]||''
+ box('建立试验项目',select('ffParent','放入项目',['创建独立项目',...matches.map(p=>p.name+' · '+p.crop)])+
+ '<div id="ffNew">'+field('ffName','项目名称',a.source==='粘贴数据'?'多点产量试验':a.source.replace(/\.[^.]+$/,''),60)+field('ffCrop','作物',a.source==='合成练习表'?'玉米':crop||'待确认',32)+'</div>'+
+ field('ffSeason','年度与试验批次',ymd().slice(0,4)+' · '+a.source.slice(0,40),65)+
+ '<div id="ffPersist"><label class="ffcheck"><input type="checkbox" id="ffKeep"> 在本机保存并自动记录后续更改</label>'+hint('原表、决定、任务及反馈将留在这个浏览器。共用设备请勿勾选。临时项目关闭或刷新页面后会丢失。')+'</div>'+
+ hint('加入已有项目时请确认作物相同，同编号按同一材料归档。不同批次独立计算，不跨单位合并。')+mainBtn('Create','进入分析与决策'))
+ $('ffParent').onchange=()=>{$('ffPersist').hidden=$('ffNew').hidden=!!$('ffParent').selectedIndex}
+}
+function create(){
+ const a=activeTrial,idx=$('ffParent').selectedIndex-1,old=[...books.values()][idx],label=txt('ffSeason',65)
+ const p=old?clone(old):{format:1,id:uid(),name:txt('ffName',60),crop:txt('ffCrop',32),rev:0,lots:[],tasks:[],cards:[],decisions:[],events:[]}
+ required(label&&p.name&&p.crop,'请填写名称、作物和试验批次。')
+ required(p.lots.length<100&&!p.lots.some(b=>b.label===label),'同一项目批次名称不能重复，请修改年度或批次。')
+ p.lots.push(makeBatch(a,label))
+ commit(p,'导入 '+label,old?durable.has(old.id):$('ffKeep').checked)
+ goto(p.id)
+}
+
+
+const sections=['分析','材料档案','决策','田间任务','记录']
+const book=()=>projectNow()?.lots[current]
+const materialBtn=(t,id)=>btn('Card',E(id),t.ids.indexOf(id),'fflink')
+const taskState=(t)=>t.status==='待执行'&&t.due<ymd()?'已逾期':t.status
+function board(){
+ const p=projectNow(),b=book()
+ if(!b)return ''
+ const a=calculate(b),tasks=p.tasks.filter(t=>t.batch===current),todo=tasks.filter(t=>t.status==='待执行'),review=tasks.filter(t=>t.status==='待复核'),dec=p.decisions.filter(d=>d.batch===current).at(-1)
+ const stale=dec&&(dec.version!==b.edits.length||JSON.stringify(dec.plan)!==JSON.stringify(b.plan))
+ const other=p.lots.map((v,i)=>[v,i,p.tasks.filter(t=>t.batch===i&&t.status==='待复核').length]).filter(([v,i,n])=>i!==current&&n)
+ const nav=sections.map((s,i)=>btn('Pane',s+(i===3?' '+(review.length+todo.length):''),i,pane===s?'at':'')).join('')
+ const info=review.length?'有 '+review.length+' 份反馈等你复核':stale?'原决定需要重新核对':a.r.issues.length?'有 '+a.r.issues.length+' 项数据需要核实':!dec?'核对复验名单后，记录你的决定':todo.length?'还有 '+todo.length+' 项任务未反馈':'可继续安排下一批试验'
+ const cta=review.length?mainBtn('Pane','查看反馈',3):stale?mainBtn('Decide','重新决策'):a.r.issues.length?mainBtn('Issues','处理异常'):!dec?mainBtn('Decide','记录决定'):todo.length?mainBtn('Pane','跟进任务',3):mainBtn('Task','安排任务')
+ const body=pane==='分析'?analysis(p,b,a):pane==='材料档案'?materials(a):pane==='决策'?decisions(p,b,a):pane==='田间任务'?tasksHTML(p):timeline(p)
+ return `<section class="wide workdesk ff">
+ <div class="fftop">${btn('Back','‹ 工作台',-1,'backwork')}${btn('List','切换项目')}${btn('Manage','保存与备份')}</div>
+ <div class="worktitle"><div><h1>${E(p.name)}</h1><small>${E(p.crop)} · ${localFlag(p)} · 数据第 ${b.edits.length+1} 版</small></div><div class="fftop"><select aria-label="切换批次" id="ffBatch">${opts(p.lots.map(b=>E(b.label)),current)}</select>${btn('AddLot','＋ 添加批次')}</div></div>
+ <div class="ffnotice"><div><strong>${E(info)}</strong><small>${a.t.ids.length} 份材料含对照 · ${b.plan.sites.length} 个试点 · ${tasks.filter(t=>t.status==='已完成').length} 项已收回并复核</small></div>${cta}</div>
+ ${other.length?bar(...other.map(([v,i,n])=>btn('ReviewBatch',E(v.label)+' · '+n+' 份待复核',i))):''}<nav class="worktabs">${nav}</nav>${body}<div class="deskfoot">本地试验项目 · 不向模型发送原表。生成协作链接前请核对分享范围。</div></section>`
+}
+const diffDesc=(old,a)=>old?'<div class="ffdiff"><b>与上次方案比较</b><small>'+E(explainPlan(old.plan))+'</small>'+E(planDiff(old.ids,a.ids))+'</div>':''
+function analysis(p,b,a){
+ const {r,t}=a,plan=b.plan
+ const lines=a.sorted.slice(page*40,page*40+40).map(x=>[materialBtn(t,x.id),E(x.mean),E(x.delta),x.ok?x.wins+'/'+plan.sites.length:'—',x.ok?E(x.low):'—',x.id===b.ck?'对照':!x.ok?'待核':a.ids.includes(x.id)?'<b class="ffgreen">建议复验</b>':x.eligible?'名额外':'未过门槛'])
+ return `<div class="ffgrid"><div class="paper ffdata"><div class="line"><h3>${E(summary(b,a))}</h3>${btn('Plan','调整方案')}</div>
+ <p>${E(explainPlan(plan))}</p>
+ <small>${E(b.unit)} · 对照 ${E(b.ck)} · 点击编号追溯原始观测</small>
+ ${a.tie?'<p class="ffwarn">名额边界同分。表中同分按编号排列，请人工选择。</p>':''}
+ ${diffDesc(b.previous,a)}${table(['材料','均产','较对照','胜出点','最弱点增量','当前建议'],lines)}
+ ${pages(a.sorted.length)}
+ ${hint('同点先平均，再按试点等权。胜出点为高于对照的点数。最弱点增量为各点较对照差值的最小值。排序使用未舍入值。缺测与冲突不参选，未检验显著性。')}
+ ${bar(mainBtn('Decide','确认或调整名单'),btn('Report','导出分析'),btn('Raw','核对原表'))}</div>
+ <div class="deskstack"><div class="paper"><div class="line"><h3>数据复核 · ${r.issues.length}</h3>${btn('Issues','全部')}</div>
+ ${r.issues.slice(0,4).map((v,i)=>btn('Issue','<span><b>'+E(v[1]+' · '+v[2])+'</b><small>'+E(v[3])+' · '+E(v[0])+'</small></span>处理',i,'ffrow')).join('')||hint('当前范围内没有发现缺测及重复冲突。')}
+ ${hint('只有所选试点参与本次核对。')}${btn('Task','安排田间任务')}</div>
+ <div class="paper"><h3>试验来源</h3><p>${E(b.source)}</p><small>${t.cells.filter(Boolean).length} 条有效或待核观测 · ${b.edits.length} 次修订</small>${bar(btn('Data','导出当前表'),btn('Original','导出初始表'))}</div></div></div>`
+}
+const pages=n=>n<=40?'':bar(page>0?btn('Page','上一页',page-1):'',(page+1)+' / '+Math.ceil(n/40),(page+1)*40<n?btn('Page','下一页',page+1):'')
+function planDialog(){
+ const b=book(),t=readBatch(b)
+ box('复验方案',`<p>选择需要同时比较的试点</p><div class="trialSites" id="ffSites">${t.sites.map((s,i)=>`<label><input type="checkbox" value="${i}" ${b.plan.sites.includes(s)?'checked':''}> ${E(s)}</label>`).join('')}</div>`+
+ select('ffMode','比较方法',policies,b.plan.mode)+field('ffQuota','复验名额（1–100）',b.plan.quota,3,'number')+field('ffMargin','均产至少比对照高多少（'+E(b.unit)+'，可填负数）',b.plan.margin,12,'number')+
+ hint('按最弱点排序时优先选择最小增量较高者，同分再比均产。这里只调整建议，已确认决定保持原样。')+mainBtn('Preview','比较两套方案')+'<div id="ffCompare"></div>')
+ $('ffSites').parentNode.oninput=()=>{$('ffCompare').innerHTML=''}
+}
+function getPlan(){
+ const t=readBatch(book()),sites=[...document.querySelectorAll('#ffSites input:checked')].map(x=>t.sites[+x.value])
+ const quota=Number(txt('ffQuota')),margin=Number(txt('ffMargin'))
+ required(sites.length&&Number.isInteger(quota)&&quota>0&&quota<=100&&txt('ffMargin')!==''&&Number.isFinite(margin)&&Math.abs(margin)<=1e8,'请核对试点、复验名额和增量门槛。')
+ return {sites,mode:$('ffMode').selectedIndex,quota,margin}
+}
+function previewPlan(){
+ const b=book(),old=calculate(b),plan=getPlan(),a=calculate(b,plan)
+ proposed=plan
+ $('ffCompare').innerHTML='<div class="ffdiff"><small>原方案</small>'+E(summary(b,old))+'<small>拟用方案</small><b>'+E(summary(b,a))+'</b><p>'+E(planDiff(old.ids,a.ids))+'</p>待核 '+old.r.issues.length+' → '+a.r.issues.length+' 项。'+(a.tie?'名额边界同分。':'')+'</div>'+mainBtn('Apply','采用新方案')
+}
+function materials(a){
+ const list=a.rows.filter(x=>x.id.toLowerCase().includes(search.toLowerCase()))
+ return '<div class="paper">'+bar('<input id="ffQuery" placeholder="输入材料编号" aria-label="材料编号" value="'+E(search)+'">',btn('Search','查找'),btn('All','全部材料'))+table(['材料','本批均产','对照差','档案'],list.slice(page*40,page*40+40).map(x=>[E(x.id),E(x.mean),E(x.delta),btn('Card','查看历次记录',a.t.ids.indexOf(x.id))]))+pages(list.length)+'</div>'
+}
+function openCard(n){
+ const p=projectNow(),b=book(),a=calculate(b),id=a.t.ids[n]
+ required(id,'未找到材料')
+ focus=id
+ const card=p.cards.find(c=>c.id===id)||{}
+ let history=''
+ for(const [i,lot] of p.lots.entries()){
+ const d=i===current?a:calculate(lot),r=d.rows.find(x=>x.id===id)
+ if(!r)continue
+ const observations=[]
+ const evidence=lot.plan.sites.map(s=>{
+ const value=d.per(id,s),ck=d.per(lot.ck,s)
+ const invalid=d.r.issues.some(q=>q[2]===s&&(q[1]===id||q[1]===lot.ck))
+ return [E(s),value==null?'—':tidy(value),ck==null?'—':tidy(ck),invalid||value==null||ck==null?'待核':tidy(value-ck)]
+ })
+ for(const [s,items] of d.map.get(id)||[])for(const q of items)observations.push([E(s),q.row,E(q.rep||'—'),E(q.plot||'—'),E(q.val||'缺测'),i===current?btn('Row','复核',q.row):''])
+ history+=`<div class="ffdiff"><b>${E(lot.label)}</b><p>${E(r.mean)} ${E(lot.unit)} · 较 ${E(lot.ck)} ${E(r.delta)} · ${E(lot.plan.sites.join('、'))}</p>
+ ${i===current?table(['所选试点','点均值','对照均值','差值'],evidence):''}
+ <details ${i===current?'open':''}><summary>查看原始点位和当前值（前 200 条）</summary>${table(['试点','记录','重复','小区','产量','处理'],observations.slice(0,200))}</details>
+ ${p.decisions.filter(v=>v.batch===i).map(v=>hint(E(fmt(v.at)+' · '+(v.ids.includes(id)?'列入复验':'未列入名单')+' · '+v.why))).join('')}
+ ${p.tasks.filter(t=>t.batch===i&&t.material===id).map(t=>hint(E(t.title+' · '+t.status+' · '+(t.reply?.note||'')))).join('')}
+ ${lot.edits.filter(c=>c.material===id).map(c=>hint(E('修订记录 '+c.row+' · '+c.reason))).join('')}</div>`
+ }
+ box('材料档案 · '+E(id),hint('同一项目按材料编号归档。请核对编号对应关系，批次间不自动折算。')+
+ field('ffParents','亲本或来源',card.parents||'')+area('ffNote','世代、性状与田间观察',card.note||'')+bar(mainBtn('SaveCard','保存档案'),btn('CardTask','为这份材料建任务'))+history)
+}
+function decide(){
+ const p=projectNow(),b=book(),a=calculate(b),last=p.decisions.filter(v=>v.batch===current).at(-1)
+ const options=a.sorted.filter(x=>x.ok)
+ box('复验决定 · 数据第 '+(b.edits.length+1)+' 版',
+ '<b>'+E(summary(b,a))+'</b><p>'+E(explainPlan(b.plan))+'</p>'+
+ (last?hint('上次决定　'+E(last.ids.join('、')||'暂缓')+' · '+E(last.why)):'')+
+ (a.tie?'<p class="ffwarn">名额边界同分，请自行勾选。</p>':'')+
+ (a.r.issues.length?hint('仍有 '+a.r.issues.length+' 项需核实。数据不完整的材料暂不可选。'):'')+
+ select('ffVerdict','本次结论',['暂缓决定，先核查','确认复验名单'],a.ids.length&&!a.tie?1:0)+
+ '<div id="ffList">'+options.map(x=>`<label class="ffcheck"><input type="checkbox" value="${a.t.ids.indexOf(x.id)}" ${!a.tie&&a.ids.includes(x.id)?'checked':''}> ${E(x.id)} · ${E(x.mean)} · 较对照 ${E(x.delta)} ${x.eligible?'':' · 低于门槛'}</label>`).join('')+'</div>'+
+ area('ffWhy','决定理由与风险（必填）','')+hint('允许人工调整建议，需记录依据。本次只记录复验或暂缓，不作正式晋级。')+
+ '<label class="ffcheck"><input id="ffConfirm" type="checkbox"> 我已核对试点、对照和名单</label>'+mainBtn('Sign','确认并记录决定'))
+ const toggle=()=>{$('ffList').hidden=!$('ffVerdict').selectedIndex}
+ $('ffVerdict').onchange=toggle;toggle()
+}
+function sign(){
+ const b=book(),a=calculate(b),why=txt('ffWhy',500),pick=$('ffVerdict').selectedIndex
+ const ids=pick?[...document.querySelectorAll('#ffList input:checked')].map(x=>a.t.ids[+x.value]):[]
+ required(!pick||ids.length>0&&ids.length<=b.plan.quota&&ids.every(id=>a.rows.some(x=>x.id===id&&x.ok)),'请在名额内选择可比材料。')
+ required(why&&$('ffConfirm').checked,'请填写理由并确认已核对名单。')
+ change('记录复验决定 · '+(ids.join('、')||'暂缓'),p=>p.decisions.push({at:stamp(),batch:current,version:b.edits.length,plan:clone(b.plan),ids,why,proposed:a.ids,rows:a.r.tableRows,issues:a.r.issues}))
+ refresh('决策')
+}
+function decisions(p,b,a){
+ const all=p.decisions.map((v,i)=>[v,i]).filter(([v])=>v.batch===current).reverse()
+ return '<div class="paper">'+bar(mainBtn('Decide',all.length?'重新决策':'记录决定'),btn('Task','单独安排任务'))+
+ (all.map(([d,i],j)=>`<div class="ffdiff"><small>${E(fmt(d.at))} · 第 ${d.version+1} 版数据 ${!j&&(d.version!==b.edits.length||JSON.stringify(d.plan)!==JSON.stringify(b.plan))?' · 条件已变化，需重审':''}</small>
+ <h3>${E(d.ids.length?'复验 '+d.ids.join('、'):'暂缓决定')}</h3>${E(d.why)}<small>${E(explainPlan(d.plan))} · 当时建议 ${E(d.proposed.join('、')||'无')}</small>
+ <details><summary>决定时的证据 · ${d.issues.length} 项待核</summary>${table(trialCols,d.rows.slice(0,60).map(r=>r.map(E)))}${btn('Snapshot','导出完整快照',i)}</details>
+ ${!j?bar(mainBtn('FromDecision','按此决定安排任务',i),btn('Pane','查看任务',3)):''}</div>`).join('')||hint('还没有决定。请先比较方案，记录名单或暂缓理由。'))+'</div>'
+}
+function timeline(p){return '<div class="paper"><h3>项目历程</h3>'+[...p.events].reverse().map(x=>'<div class="ffdiff"><small>'+E(fmt(x.at))+'</small>'+E(x.action)+'</div>').join('')+'</div>'}
+
+
+let seed=null
+function issues(){
+ const a=calculate(book())
+ box('待核记录 · '+a.r.issues.length,hint('按当前试点范围核对。相同重复号需先确认原始小区，不能自动求均值。')+a.r.issues.slice(0,200).map(([row,id,s,m],i)=>btn('Issue','<span><b>'+E(id+' · '+s+' · '+m)+'</b><small>记录 '+E(row)+'</small></span>安排核查',i,'ffrow')).join('')+bar(btn('Raw','查看原表'),btn('Report','导出全部问题')))
+}
+function rawTable(start=0){
+ const b=book(),t=readBatch(b),rows=[]
+ t.cells.forEach((a,i)=>{if(i>=start&&i<start+40)rows.push([btn('Row','复核 '+(i+2),i+2),...a.map(E)])})
+ box('当前观测 · 第 '+(b.edits.length+1)+' 版',hint('保留原始记录号。撤除的记录不再参与计算。')+table(['操作',...t.head.map(E)],rows)+bar(start>0?btn('Raw','上一页',start-40):'',start+40<t.cells.length?btn('Raw','下一页',start+40):'',btn('Data','导出当前表')))
+}
+function newTask(type,n){
+ const p=projectNow(),b=book(),a=calculate(b),t=a.t
+ let id='',site='',row=0,title='',instruction='',decision=-1,allowedRows=[]
+ if(type==='Issue'){
+ const issue=a.r.issues[n];required(issue,'请重新打开待核列表。')
+ id=issue[1];site=issue[2];allowedRows=String(issue[0]).split('、').map(Number).filter(v=>v>=2)
+ row=allowedRows.at(-1)||0
+ title=issue[3];instruction='请核对 '+id+' 在 '+site+' 的原始记录，提供依据和修正建议。'
+ }else if(type==='Row'){
+ row=n;id=t.cells[n-2][t.m];site=t.cells[n-2][t.s];title='复核原表记录 '+n
+ }else if(type==='CardTask'){id=focus;title='材料复核'}
+ else if(type==='FromDecision'){
+ const d=p.decisions[n];required(d&&d.batch===current,'决定不属于这个批次。')
+ decision=n;title=d.ids.length?'安排复验 · '+d.ids.join('、'):'补充核查后重新评议'
+ if(d.ids.length===1)id=d.ids[0]
+ instruction=d.ids.length?'请核实 '+d.ids.join('、')+' 的复验安排并回填落实情况。':'请核实待办问题并说明依据。'
+ if(d.version!==b.edits.length||JSON.stringify(d.plan)!==JSON.stringify(b.plan))instruction='原决定条件已变化，先确认是否需要调整。'+instruction
+ }
+ seed={type,row,id,site,decision,allowedRows}
+ box('安排下一步',field('ffTitle','任务',title||'田间调查与记录',160)+
+ (type==='Issue'||type==='Row'?'<p><b>'+E(id+' · '+site)+'</b></p>'+(allowedRows.length>1?select('ffRecord','指定需核查的记录',allowedRows.map(r=>'记录 '+r+' · 产量 '+t.cells[r-2][t.y]),allowedRows.length-1):hint(row?'原记录 '+row+' · 产量 '+E(t.cells[row-2]?.[t.y]||'缺测'):'该点无观测，支持补录')):
+ '<div class="ffpair">'+select('ffMat','材料',['整批 / 名单',...t.ids],t.ids.indexOf(id)+1)+select('ffSite','试点',['不限',...t.sites])+'</div>')+
+ '<div class="ffpair">'+field('ffWho','负责人（代号）','',40)+field('ffDue','截止日期',ymd(3),10,'date')+'</div>'+
+ area('ffInstructions','核查要求',instruction||b.note||'请附上原始记录或核查说明。')+
+ hint('先建立本地任务。可自行登记反馈，也可预览后生成限时链接，由你交给同事。')+mainBtn('Assign','建立任务'))
+}
+function assign(){
+ const b=book(),t=readBatch(b),who=txt('ffWho',40),due=txt('ffDue'),title=txt('ffTitle',160),instructions=txt('ffInstructions',500)
+ required(who&&due&&title&&instructions,'请填写任务、负责人、期限和核查要求。')
+ const row=$('ffRecord')?seed.allowedRows[$('ffRecord').selectedIndex]:seed.row
+ const material=$('ffMat')?t.ids[$('ffMat').selectedIndex-1]||'':seed.id
+ const site=$('ffSite')?t.sites[$('ffSite').selectedIndex-1]||'':seed.site
+ const before=row?t.cells[row-2]:null
+ const missing=seed.type==='Issue'&&!row&&t.ids.includes(material)&&t.sites.includes(site)
+ const editable=!!((row&&material&&site&&before.length<=t.head.length)||missing)
+ const task={id:uid(),batch:current,version:b.edits.length,at:stamp(),material,site,row,who,due,title,instructions,status:'待执行',decision:seed.decision,editable,missing,prior:before||null,unit:b.unit,hasRep:t.r>=0,old:before?.[t.y]||'',rep:before?.[t.r]||'',history:[]}
+ change('安排 · '+title+' → '+who,p=>p.tasks.push(task));refresh('田间任务')
+}
+const stateText=t=>`<span class="ffstatus ${['待复核','已逾期'].includes(taskState(t))?'warn':''}">${E(taskState(t))}</span>`
+const taskCaption=t=>[t.material,t.site,t.row?'记录 '+t.row:''].filter(Boolean).join(' · ')
+function tasksHTML(p){
+ const list=p.tasks.map((t,i)=>[t,i]).filter(([t])=>t.batch===current)
+ const status=['全部','待执行','已逾期','待复核','已完成','已取消']
+ const filtered=list.filter(([t])=>filter==='全部'||taskState(t)===filter||t.status===filter).reverse()
+ return `<div class="paper"><div class="line"><h3>任务与回执</h3>${mainBtn('Task','＋ 新建任务')}</div>
+ ${bar(btn('Sync','收取反馈'),btn('TasksCSV','导出任务表'))}
+ <div class="fftop">${status.map((s,i)=>btn('Filter',s,i,filter===s?'on':'pill')).join('')}</div>
+ ${hint('带链接的任务在本页打开时定期收取。反馈需在本机复核，逾期不自动取消。')}
+ ${filtered.map(([t,i])=>`<article class="fftask"><div class="line"><b>${E(t.title)}</b>${stateText(t)}</div><small>${E(taskCaption(t))} · ${E(t.who)}　${E(t.due)} 截止</small>
+ <p>${E(t.instructions)}</p>${t.decision>=0?hint('关联决定 #'+E(t.decision+1)):''}
+ ${t.link?hint('链接有效期至 '+E(fmt(t.link.expires))+' · 持链接者可查看和提交一次'):''}
+ ${t.reply?'<p>反馈 · '+E(t.reply.note)+'</p>':''}
+ ${bar(...(t.status==='待执行'?[...(t.link?[btn('Link','查看链接',i)]:[mainBtn('Share','交给同事',i),btn('Reply','登记反馈',i)]),btn('EditTask','改派或延期',i),btn('CancelTask','取消',i)]:t.status==='待复核'?[mainBtn('Review','复核反馈',i)]:[]),t.link?btn('Revoke','撤销链接',i):'',btn('History','明细',i))}</article>`).join('')||hint('当前没有这类任务。可从数据异常、材料档案或复验决定安排任务。')}</div>`
+}
+function taskDetail(t){
+ return `<h3>${E(t.title)}</h3><p>${E(taskCaption(t))} · ${E(t.who)} · ${E(t.due)} 截止</p><p>${E(t.instructions)}</p>${t.editable?hint('原产量 '+E(t.old||'缺测')+' '+E(t.unit)+(t.hasRep?' · 重复 '+E(t.rep||'待补') :'')):''}`
+}
+function history(n){
+ const t=projectNow().tasks[n]
+ box('任务明细',taskDetail(t)+stateText(t)+hint('第 '+(t.version+1)+' 版数据 · '+E(fmt(t.at)))+
+ t.history.map(v=>'<div class="ffdiff"><small>'+E(fmt(v.at))+'</small>'+E(v.text)+'</div>').join('')+
+ (t.reply?replyView(t.reply):''))
+}
+const answerKinds=t=>t.editable?['仅反馈情况，不改数据',t.missing?'补录缺失观测':'修正产量或重复编号',...(!t.missing?['撤除此条误录']:[])]:['反馈执行情况']
+function replyForm(t,n,remote){
+ const content=taskDetail(t)+field('ffBy','提交人代号',t.who,40)+
+ select('ffKind','处理建议',answerKinds(t))+
+ '<div id="ffValues" hidden>'+field('ffValue','实测产量（'+E(t.unit)+'）',t.old||'',20)+(t.hasRep?field('ffRep','重复编号',t.rep||'',40):'')+'</div>'+
+ area('ffReply','反馈与核查依据（必填）','',600)+hint(remote?'只提交这项任务的回执，不传送原始表。只能提交一次。':'录入后仍需人工复核，数据不会自动变化。')+
+ mainBtn(remote?'SubmitRemote':'SubmitLocal','提交反馈',n)
+ return content
+}
+function checkAnswer(v){
+ required(v&&[0,1,2].includes(v.kind)&&typeof v.note==='string'&&v.note.trim()&&v.note.length<=600&&typeof v.by==='string'&&v.by.trim()&&v.by.length<=40&&typeof v.value==='string'&&typeof v.rep==='string'&&v.rep.length<=40&&v.value.length<=20,'请填写提交人、反馈和核查依据。')
+ if(v.kind===1)required(/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(v.value)&&Number(v.value)<=1e8,'请填写有效的非负产量。')
+}
+function getAnswer(t){
+ const kind=$('ffKind').selectedIndex
+ const v={kind,by:txt('ffBy',40),note:txt('ffReply',600),value:kind===1?txt('ffValue',20):'',rep:kind===1?txt('ffRep',40):'',at:stamp()}
+ checkAnswer(v);required(kind!==1||!t.hasRep||v.rep,'请填写重复编号。')
+ return v
+}
+function replyView(v){
+ return '<div class="ffdiff"><b>'+E(v.by)+' · '+E(fmt(v.at))+'</b><p>'+E(v.note)+'</p>'+E(v.kind===1?'建议值 '+v.value+(v.rep?' · 重复 '+v.rep:''):v.kind===2?'建议撤除该记录':'仅反馈，不修改数据')+'</div>'
+}
+function receive(p,n,v){
+ const t=p.tasks[n];checkAnswer(v)
+ required(t.status==='待执行'&&answerKinds(t)[v.kind]&&(v.kind!==1||!t.hasRep||v.rep),'任务或反馈类型已变化，不能写入。')
+ t.reply=v;t.status='待复核'
+ t.history.push({at:stamp(),text:'收到 '+v.by+' 的反馈 · '+v.note+' '+answerKinds(t)[v.kind]+' '+v.value+' '+v.rep})
+}
+function patch(b,t){
+ const a=readBatch(b),v=t.reply
+ required(v.kind&&t.editable&&answerKinds(t)[v.kind],'此任务不包含数据修订。')
+ let row=t.row
+ if(t.missing){
+ required(!a.cells.some(c=>c[a.m]===t.material&&c[a.s]===t.site),'该点已补录，不能重复写入。')
+ row=a.cells.length+2
+ }else required(a.cells[row-2]&&JSON.stringify(a.cells[row-2])===JSON.stringify(t.prior),'原始记录已变化，不能覆盖。请另建核查任务。')
+ const after=t.missing?Array(a.head.length).fill(''):a.cells[row-2].slice()
+ after[a.m]=t.material;after[a.s]=t.site
+ if(v.kind===1){after[a.y]=v.value;if(a.r>=0)after[a.r]=v.rep;if(a.u>=0&&!after[a.u])after[a.u]=b.unit}
+ return {row,material:t.material,task:t.id,at:stamp(),reason:v.note,before:t.prior,after,remove:v.kind===2}
+}
+function updateBatch(b,t){
+ const a=calculate(b),edit=patch(b,t)
+ b.previous={plan:clone(b.plan),ids:a.ids}
+ b.edits.push(edit)
+ return calculate(b)
+}
+function reviewTask(n){
+ const b=book(),t=projectNow().tasks[n];required(t.status==='待复核','此回执已处理。')
+ const a=calculate(b)
+ let view='',ok=!t.reply.kind
+ if(t.reply.kind)try{
+ const to=updateBatch(clone(b),t)
+ view='<div class="ffdiff"><b>采用后预览</b><p>'+E(summary(b,a))+' → '+E(summary(b,to))+'</p>'+E(planDiff(a.ids,to.ids))+'<p>待核 '+a.r.issues.length+' → '+to.r.issues.length+' 项</p>'+hint('如仍有异常，对应材料继续待核。旧决定保留，需重新评议。')+'</div>'
+ ok=true
+ }catch(e){view=hint(E(e.message))}
+ box('复核反馈 · 暂未写入',taskDetail(t)+replyView(t.reply)+view+
+ (t.version!==b.edits.length?'<p class="ffwarn">已从数据第 '+(t.version+1)+' 版更新到第 '+(b.edits.length+1)+' 版。请核对最新范围和记录。</p>':'')+
+ area('ffReason','复核意见（必填）')+'<label class="ffcheck"><input id="ffOK" type="checkbox"> 我已核对依据及本次影响</label>'+
+ bar(ok?mainBtn('Accept',t.reply.kind?'确认修改并重算':'确认完成',n):'',t.reply.kind?btn('Keep','只归档，不改表',n):'',btn('Return','退回补核',n)))
+}
+
+
+const tokenOK=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)
+const bytes=s=>new Uint8Array(s.match(/../g).map(h=>parseInt(h,16)))
+async function crypt(link,op,data){
+ const enc=new TextEncoder()
+ const key=await window.crypto.subtle.importKey('raw',bytes(link.key),'AES-GCM',false,['encrypt','decrypt'])
+ const additionalData=enc.encode(link.id+'.'+op)
+ if(typeof data==='string'){
+ const packet=Uint8Array.from(atob(data),c=>c.charCodeAt(0))
+ const plain=await window.crypto.subtle.decrypt({name:'AES-GCM',iv:packet.slice(0,12),additionalData},key,packet.slice(12))
+ return JSON.parse(new TextDecoder().decode(plain))
+ }
+ const iv=window.crypto.getRandomValues(new Uint8Array(12))
+ const coded=await window.crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData},key,enc.encode(JSON.stringify(data)))
+ required(coded.byteLength<13000,'任务说明过长，请缩短后重试。')
+ return btoa(String.fromCharCode(...iv,...new Uint8Array(coded)))
+}
+async function send(op,link,body={}){
+ const token=['collect','revoke'].includes(op)?link.owner:link.token
+ const r=await fetch(liveBase+'/api/field',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(14000),headers:{'Content-Type':'application/json'},body:JSON.stringify({op,id:link.id,token,...body})})
+ if(!r.ok){
+ if(r.status===404&&op==='revoke')return {}
+ throw Error(({404:'链接已失效、被撤销或不可用。',409:'已提交过反馈，或链接失效。',429:'创建过于频繁，请稍后再试。',403:'任务服务拒绝连接，请使用本地登记。'})[r.status]||'任务服务暂不可用，请稍后重试。')
+ }
+ return r.json()
+}
+function publicPart(t){
+ const {title,instructions,site,row,material,unit,old,rep,hasRep,who,due,editable,missing}=t
+ return {title,instructions,site,row,material,unit,old,rep,hasRep,who,due,editable,missing}
+}
+function share(n){
+ const t=projectNow().tasks[n]
+ required(t.status==='待执行'&&!t.link,'请先核对任务状态。')
+ box('确认交接范围',taskDetail(publicPart(t))+hint('仅分享以上内容和可填字段，不含项目其他数据或完整原表。任务内容在本机加密后暂存到体验站。持链接者可以查看并提交一次，不验证姓名。7 天内有效，可随时撤销。只用脱敏资料。')+
+ (durable.has(active)?'':'<p class="ffwarn">此项目还未在本机保存。请先保存，否则关闭页面后无法收回反馈。</p>')+
+ bar(durable.has(active)?mainBtn('Publish','生成任务链接',n):mainBtn('Manage','去保存项目'),btn('Reply','改用本地登记',n)))
+}
+const linkText=l=>location.origin+location.pathname+'#handoff='+[l.id,l.token,l.key].join('.')
+function displayLink(n){
+ const t=projectNow().tasks[n];required(t.link&&t.link.expires>Date.now(),'该任务没有有效链接。请撤销过期链接后重新生成。')
+ box('把任务交给同事',hint('复制下方链接发送给指定同事。链接包含查看凭据，请勿公开展示。截止 '+E(fmt(t.link.expires))+'。')+
+ '<textarea readonly id="ffURL" rows="4">'+E(linkText(t.link))+'</textarea>'+bar(mainBtn('Copy','复制任务链接'),btn('Revoke','撤销链接',n))+hint('对方可在手机浏览器填写。返回本项目的田间任务页收取反馈并人工复核。'))
+}
+async function publish(n){
+ const p=projectNow(),t=p.tasks[n],rev=p.rev,id=p.id
+ required(durable.has(id)&&!t.link&&t.status==='待执行','请先保存项目或核对任务。')
+ const link={id:uid(),token:uid(),owner:uid(),key:uid()}
+ const box=await crypt(link,'request',publicPart(t))
+ const result=await send('create',link,{owner:link.owner,box});link.expires=result.expires
+ try{
+ required(active===id&&projectNow().rev===rev,'项目已更新，请重新检查。')
+ change('生成限时交接链接',p=>{p.tasks[n].link=link})
+ }catch(e){await send('revoke',link).catch(()=>{});throw e}
+ refresh('田间任务');ctx={id:active,rev:projectNow().rev};displayLink(n)
+}
+async function collect(manual=false){
+ if(!projectNow()||polling||sheet.open||busyFlow)return
+ polling=true
+ const id=active,p=projectNow(),rev=p.rev,copy=clone(p)
+ let got=0,errors=0
+ try{
+ await Promise.all(copy.tasks.map(async(t,i)=>{
+ if(t.status!=='待执行'||!t.link||t.link.expires<Date.now())return
+ try{
+ const packet=await send('collect',t.link)
+ if(!packet.box)return
+ const value=await crypt(t.link,'reply',packet.box)
+ value.at=new Date(packet.answered).toISOString()
+ receive(copy,i,value);got++
+ }catch{errors++}
+ }))
+ if(active!==id||projectNow().rev!==rev||sheet.open||busyFlow)return
+ if(got){commit(copy,'收回 '+got+' 份远程反馈');if(tab===1)refresh(manual?'田间任务':pane)}
+ if(manual||got)note('收回 '+got+' 份反馈'+(errors?'，'+errors+' 项未能读取':''))
+ }catch(e){if(manual)err(e.message)}finally{polling=false}
+}
+async function guestOpen(){
+ const parts=location.hash.slice(9).split('.')
+ try{window.history.replaceState(null,'',location.pathname+location.search)}catch{}
+ const renderGuest=s=>{document.body.innerHTML='<main class="ff ffguest"><div class="paper"><small>智然体　/　田间协作</small>'+s+'<p id="ffErr" role="alert"></p></div></main>'}
+ renderGuest('<h2>正在读取任务…</h2>')
+ try{
+ required(parts.length===3&&parts.every(tokenOK),'任务链接不完整。')
+ const link={id:parts[0],token:parts[1],key:parts[2]}
+ const a=await send('read',link)
+ if(a.sent)return renderGuest('<h2>这项任务已提交反馈</h2><p>请联系发起人确认复核结果。</p>')
+ const task=await crypt(link,'request',a.box)
+ guest={link,task}
+ renderGuest('<h2>填写田间反馈</h2>'+hint('请核对任务来源，只填写脱敏信息。有效期至 '+E(fmt(a.expires)))+replyForm(task,-1,true))
+ }catch(e){renderGuest('<h2>无法打开任务</h2><p>'+E(e.message)+'</p>')}
+}
+async function submitGuest(){
+ const {link,task}=guest,v=getAnswer(task)
+ const box=await crypt(link,'reply',v)
+ await send('reply',link,{box})
+ document.body.innerHTML='<main class="ff ffguest"><div class="paper"><h2>反馈已交回</h2><p>等待负责人核对。试验原表尚未修改。</p></div></main>'
+ guest=null
+}
+async function closeLink(t){
+ if(t.link){await send('revoke',t.link);delete t.link}
+}
+function manage(){
+ const p=projectNow()
+ box('项目保存与备份','<b>'+E(p.name)+'</b>'+hint(localFlag(p)+' · '+p.lots.length+' 个批次 · '+p.decisions.length+' 次决定 · '+p.tasks.length+' 项任务')+
+ (durable.has(active)?hint('已在本机自动保存。地址或浏览器改变后需从备份恢复。不要在公共电脑保存。'):mainBtn('Persist','保存到本机并自动保存后续更改'))+
+ hint('项目文件含原表、批次、决定、任务和已收反馈。导出文件不含在线交接凭据，恢复为独立副本。请妥善保管。')+
+ bar(btn('Backup','导出项目文件'),filePicker('ffBackup','恢复备份','.json'),btn('Rename','修改名称'),btn('Delete','移除项目')))
+}
+function downloadProject(){
+ const v=clone(projectNow());v.tasks.forEach(t=>{delete t.link})
+ download('智然体试验项目-'+ymd()+'.json',JSON.stringify(v,null,2))
+}
+async function importProject(file){
+ required(file.size<=16000000,'备份超过 16 MB。')
+ const p=JSON.parse(await file.text())
+ required(Array.isArray(p.tasks),'请选择智然体项目备份。')
+ p.tasks.forEach(t=>{delete t.link});p.id=uid();p.name=String(p.name||'')+' · 恢复';p.rev=0
+ valid(p)
+ for(const b of p.lots)calculate(b)
+ commit(p,'从文件恢复为独立副本',false);goto(p.id);note('已恢复为临时项目，记得保存到本机。')
+}
+function report(b){
+ const a=calculate(b)
+ workCSV('复验分析-'+ymd(),[['项目',projectNow().name,b.label],['来源',b.source],['数据版本',b.edits.length+1],['范围',explainPlan(b.plan)],['对照',b.ck,b.unit],['建议',summary(b,a)],['说明','同点重复先平均、试点等权。只作描述性比较，需人工确认。'],[],['材料','均产','较对照','胜出点数','最弱点增量','建议','记录号'],...a.sorted.map(x=>[x.id,x.mean,x.delta,x.wins,x.low??'',a.ids.includes(x.id)?'建议复验':x.ok?'未入围':x.id===b.ck?'对照':'待核',x.refs]),[],issueCols,...a.r.issues])
+}
+
+
+let busyFlow=false,adding=''
+async function dispatch(k,n){
+ const p=projectNow(),b=book(),t=p?.tasks[n]
+ if(!sheet.open||!ctx)ctx=p?{id:p.id,rev:p.rev}:null
+ switch(k){
+ case 'List':return listBooks()
+ case 'Open':return goto([...books.keys()][n])
+ case 'Back':active='';ctx=null;hide();tab=1;opened=null;ws.pane='概览';return render()
+ case 'Import':adding='';return trialOpen()
+ case 'AddLot':adding=active;return trialOpen()
+ case 'Build':
+ createBook()
+ if(adding&&books.has(adding)){
+ $('ffParent').selectedIndex=[...books.keys()].indexOf(adding)+1;$('ffParent').onchange()
+ }
+ adding='';return
+ case 'Create':return create()
+ case 'Pane':return refresh(sections[n])
+ case 'ReviewBatch':return goto(active,'田间任务',n)
+ case 'Page':page=n;return render()
+ case 'Plan':return planDialog()
+ case 'Preview':return previewPlan()
+ case 'Apply':{
+ required(JSON.stringify(proposed)===JSON.stringify(getPlan()),'条件已变，请重新比较。')
+ const a=calculate(b)
+ change('调整方案 · '+explainPlan(proposed),x=>{const l=x.lots[current];l.previous={plan:l.plan,ids:a.ids};l.plan=clone(proposed)})
+ return refresh('分析')}
+ case 'Card':return openCard(n)
+ case 'SaveCard':{
+ const entry={id:focus,parents:txt('ffParents'),note:txt('ffNote',500)}
+ change('更新材料档案 · '+focus,v=>{v.cards=v.cards.filter(x=>x.id!==focus);v.cards.push(entry)})
+ return refresh()}
+ case 'Search':search=txt('ffQuery');page=0;return render()
+ case 'All':search='';page=0;return render()
+ case 'Decide':return decide()
+ case 'Sign':return sign()
+ case 'Report':return report(b)
+ case 'Snapshot':{
+ const d=p.decisions[n]
+ return workCSV('决定快照-'+(n+1),[['项目',p.name,b.label],['数据版本',d.version+1],['时间',fmt(d.at)],['决定',d.ids.join('、')||'暂缓'],['依据',d.why],['建议',d.proposed.join('、')],['单位',b.unit,'对照',b.ck],['方案',explainPlan(d.plan)],[],trialCols,...d.rows,[],issueCols,...d.issues])}
+ case 'Data':case 'Original':{
+ const t=readBatch(b,k==='Data'?b.edits.length:0)
+ return workCSV(k==='Data'?'修订后的试验表':'初始试验表',[t.head,...t.cells.filter(Boolean)])}
+ case 'Issues':return issues()
+ case 'Raw':return rawTable(Math.max(0,n))
+ case 'Issue':case 'Task':case 'CardTask':case 'Row':case 'FromDecision':return newTask(k,n)
+ case 'Assign':return assign()
+ case 'History':return history(n)
+ case 'Reply':return box('登记核查反馈',replyForm(t,n,false))
+ case 'SubmitLocal':{
+ const v=getAnswer(t)
+ required(!t.link,'正在等待远程反馈。请先撤销任务链接，再登记本地回执。')
+ change('登记反馈 · '+t.title,x=>receive(x,n,v))
+ return refresh('田间任务')}
+ case 'Review':return reviewTask(n)
+ case 'Accept':case 'Keep':case 'Return':{
+ const reason=txt('ffReason',500)
+ required(reason&&$('ffOK').checked,'请填写复核意见并勾选确认。')
+ required(t.status==='待复核','反馈已经处理。')
+ const x=clone(p),j=x.tasks[n],use=k==='Accept'&&j.reply.kind
+ if(use)updateBatch(x.lots[current],j)
+ await closeLink(j)
+ j.history.push({at:stamp(),text:(k==='Return'?'退回补核':use?'采用修订并重算':'归档未改表')+' · '+reason})
+ j.status=k==='Return'?'待执行':'已完成'
+ if(k==='Return'){delete j.reply;j.instructions=(j.instructions+'\n补核要求 · '+reason).slice(-500)}
+ commit(x,(k==='Return'?'退回补核':use?'复核通过并重算':'复核完成')+' · '+j.title+' · '+reason)
+ refresh(use?'分析':'田间任务')
+ if(use)note('已重算。请核查名单变化，原决定保留。')
+ return}
+ case 'Filter':filter=['全部','待执行','已逾期','待复核','已完成','已取消'][n];return render()
+ case 'TasksCSV':return workCSV('田间任务-'+ymd(),[['批次','材料','试点','记录','任务','负责人','期限','说明','状态','反馈','处理经过'],...p.tasks.filter(q=>q.batch===current).map(q=>[b.label,q.material,q.site,q.row||'',q.title,q.who,q.due,q.instructions,taskState(q),q.reply?.note||'',q.history.map(x=>x.text).join('；')])])
+ case 'Share':return share(n)
+ case 'Link':return displayLink(n)
+ case 'Publish':return publish(n)
+ case 'Sync':busyFlow=false;return collect(true)
+ case 'SubmitRemote':return submitGuest()
+ case 'Copy':
+ try{await navigator.clipboard.writeText($('ffURL').value);err('已复制，请发给指定同事。')}catch{$('ffURL').select();err('链接已选中，请手动复制。')}
+ return
+ case 'Revoke':case 'CancelTask':
+ return box(k==='Revoke'?'撤销任务链接':'取消任务',taskDetail(t)+hint('原链接将无法打开。请先收取未读取的反馈。已收回执保留在本项目。')+mainBtn(k==='Revoke'?'DropLink':'DropTask','确认',n))
+ case 'EditTask':return box('改派或延期',field('ffWho','负责人',t.who,40)+field('ffDue','期限',t.due,10,'date')+area('ffInstructions','任务说明',t.instructions)+hint('修改后原链接失效，需重新交接。')+mainBtn('Reassign','确认修改',n))
+ case 'DropLink':case 'DropTask':case 'Reassign':{
+ const x=clone(p),j=x.tasks[n]
+ if(k==='Reassign'){
+ const who=txt('ffWho',40),due=txt('ffDue'),instructions=txt('ffInstructions',500)
+ required(who&&due&&instructions,'请补全负责人、期限与要求。')
+ Object.assign(j,{who,due,instructions})}
+ await closeLink(j)
+ if(k==='DropTask')j.status='已取消'
+ const action=k==='Reassign'?'改派 · '+t.who+' → '+j.who+' · '+j.due:k==='DropTask'?'已取消任务':'撤销交接链接'
+ j.history.push({at:stamp(),text:action});commit(x,action+' · '+t.title);return refresh('田间任务')}
+ case 'Manage':return manage()
+ case 'Persist':commit(p,'开启本机保存',true);return refresh()
+ case 'Backup':return downloadProject()
+ case 'Rename':return box('项目名称',field('ffName','名称',p.name,60)+field('ffCrop','作物',p.crop,32)+mainBtn('NewName','保存'))
+ case 'NewName':{
+ const name=txt('ffName',60),crop=txt('ffCrop',32);required(name&&crop,'请填写完整。')
+ change('修改项目名称',x=>Object.assign(x,{name,crop}));return refresh()}
+ case 'Delete':return box('从本设备移除项目',hint('将删除本浏览器中的原表、决定、任务与反馈。移除前请先导出文件，并撤销仍有效的交接链接。')+field('ffDelete','输入项目名称确认 · '+E(p.name),'',120)+bar(btn('Backup','先导出文件'),btn('Remove','确认移除')))
+ case 'Remove':{
+ required(txt('ffDelete')===p.name,'项目名称不匹配。')
+ required(!p.tasks.some(t=>t.link&&t.link.expires>Date.now()),'有未撤销的交接链接，请先到相关批次撤销。')
+ if(durable.has(active)){
+ const s=saves();required(JSON.parse(s.getItem(prefix+active)||'{}').rev===p.rev,'本机记录已变化，请刷新。')
+ s.removeItem(prefix+active);durable.delete(active)}
+ books.delete(active);active='';activeTrial=null;hide();tab=1;return render()}
+ }
+}
+document.addEventListener('click',e=>{
+ const target=e.target.closest('button[data-do^="ff"]')
+ if(!target)return
+ e.stopImmediatePropagation();e.preventDefault()
+ if(busyFlow)return
+ busyFlow=true;target.disabled=true
+ dispatch(target.dataset.do.slice(2),Number(target.dataset.j)).catch(e=>{
+ if(guest&&$('ffErr'))$('ffErr').textContent=e.message
+ else err(e.message||'未完成，请检查输入。')
+ }).finally(()=>{target.disabled=false;busyFlow=false})
+},true)
+document.addEventListener('change',e=>{
+ const el=e.target
+ if(el.id==='ffKind')$('ffValues').hidden=el.selectedIndex!==1
+ if(el.id==='ffBatch')goto(active,'分析',el.selectedIndex)
+ if(el.id==='ffBackup'&&el.files.length)importProject(el.files[0]).catch(e=>err('无法恢复。'+e.message))
+})
+function init(){
+ if(typeof location!=='undefined'&&location.hash?.startsWith('#handoff=')){guestOpen();return}
+ restore();render()
+ if(typeof location!=='undefined'&&location.protocol!=='file:'){
+ window.setInterval(()=>{if(tab===1&&active&&!document.hidden)collect()},30000)
+ document.addEventListener('visibilitychange',()=>{if(tab===1&&active&&!document.hidden)collect()})
+ }
+}
+return {init,board,wall,home:()=>btn('List',books.size?'继续试验项目':'打开项目备份',-1,'trialentry'),shown:()=>!!active,reset:()=>{active=''},listBooks}
+})()
+
+
+fieldFlow.init()
 </script></body></html>
