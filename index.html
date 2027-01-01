@@ -3264,10 +3264,17 @@ function fieldAgent(x,r,b){
  r.artifacts.push({id:x.id,dept:x.dept,data})
  r.trace.push([x.id,departmentNames[x.dept],r.aliases.decode(x.purpose)])
 }
+function trialDraftMode(draft,q){
+ const noWrites=/只(?:做)?(?:分析|比较|讨论)|不要(?:建立|生成|创建)草案/.test(q)
+ const noTask=/(?:不|勿|别|无需)(?:再|要|用|需|做|安排|创建|生成|下发|给我|建)?(?:派工|安排|派单|分派|派任务|任务|建任务|通知)|仅(?:拟|做|给)(?:一份)?(?:复验)?决定/.test(q)
+ const noDecision=/(?:不|勿|别|无需)(?:再|要|用|做|作|下|生成|记录|拟)?(?:决定|决策|定名单|改决定)|只(?:安排|建|派|拟)(?:核查)?任务/.test(q)
+ return {decision:!noWrites&&!noDecision&&['both','decision'].includes(draft),task:!noWrites&&!noTask&&['task','both'].includes(draft)}
+}
 function agentDraft(r,b,c,a,answer){
- if(answer.draft==='none'||/不(?:要|用)?(?:派工|建任务|做决定|安排)|只分析|只比较/.test(r.q))return null
  const has=k=>r.artifacts.some(z=>z.dept===k)
- const decision=['both','decision'].includes(answer.draft),task=['task','both'].includes(answer.draft)
+ const mode=trialDraftMode(answer.draft,r.q)
+ const {decision,task}=mode
+ if(!decision&&!task)return null
  if(decision&&(!has('selection')||!a.ids.length||a.tie||a.r.hold))return null
  if(task&&!has('followup'))return null
  let job=null
@@ -3278,7 +3285,7 @@ function agentDraft(r,b,c,a,answer){
  const name=issue?issue[1]+' · '+issue[2]:a.ids.join('、')
  job={material,issue,who:r.aliases.who,due:dueDate(r.q),title:(issue?'核查 ':'复验 ')+name,instructions:issue?'回查 '+name+' 的'+issue[3]+'，附原始依据。':'落实 '+name+' 的复验安排，回填执行情况。'}
  }
- return {decision,job,ids:a.ids.slice(),why:explainPlan(r.plan)+'。'+summary(b,a)+'。',rev:c.rev,version:b.edits.length,plan:clone(r.plan)}
+ return {decision,job,ids:a.ids.slice(),why:explainPlan(r.plan)+'。'+summary(b,a)+'。已核对数据第 '+(b.edits.length+1)+' 版。',provenance:r.trace.map(z=>z[1]).join(' → '),rev:c.rev,version:b.edits.length,plan:clone(r.plan)}
 }
 function showRun(r,v){
  const {b,c}=bindChat()
@@ -3299,7 +3306,9 @@ function showRun(r,v){
  }
  const draft=agentDraft(r,b,c,a,x)
  c.plan=clone(r.plan);c.proposal=draft
- const result=(r.artifacts.some(z=>z.dept==='selection')?talkSummary(b,a)+'\n':'')+decode(x.message)+(draft?'\n\n'+draftText(draft):x.draft!=='none'?'\n待核记录、并列或缺少依据，未生成可提交草案。':'')
+ const previous=projectNow().decisions.findLast(z=>z.batch===c.idx)
+ const reminder=previous&&(previous.version!==b.edits.length||JSON.stringify(previous.plan)!==JSON.stringify(r.plan))?'上次确认 '+(previous.ids.join('、')||'暂缓')+'，依据已变化。确认新决定前保留原记录。\n':''
+ const result=reminder+(r.artifacts.some(z=>z.dept==='selection')?talkSummary(b,a)+'\n':'')+decode(x.message)+(draft?'\n\n'+draftText(draft):x.draft!=='none'?'\n当前要求或证据不支持直接提交。可在核对后手动拟定。':'')
  const detail='<details open><summary>本轮实际调用 · '+r.trace.length+' 步</summary>'+trace+extra+'</details>'+sampleRows(b,a)
  pushTalk(r.q,result,'DeepSeek · 独立审查通过 · '+explainPlan(r.plan)+' · '+b.unit,detail,draft?'draft':'analysis')
 }
@@ -3570,7 +3579,7 @@ function saveTalk(q){
  copy.tasks.push({id:uid(),batch:c.idx,version:d.version,at:stamp(),material:j.material,site,row,who:j.who,due:j.due,title:j.title,instructions:j.instructions.slice(0,500),status:'待执行',decision:key,editable,missing,prior:before||null,unit:b.unit,hasRep:t.r>=0,old:before?.[t.y]||'',rep:before?.[t.r]||'',history:[]})
  }
  required(d.decision||j,'没有要同步的内容。')
- const updated=commit(copy,'对话确认 · '+(d.decision?d.ids.join('、')||'暂缓':'')+(j?' · '+j.title+' → '+j.who:''))
+ const updated=commit(copy,(d.provenance?'DeepSeek · '+d.provenance+' · 独立审查通过 · ':'')+'对话确认 · '+(d.decision?d.ids.join('、')||'暂缓':'')+(j?' · '+j.title+' → '+j.who:''))
  c.rev=updated.rev;c.proposal=null
  const msg='已同步到工作台。'+(d.decision?(d.ids.length?'确认复验 '+d.ids.join('、')+'。':'已记录暂缓。'):'')+(j?'任务已登记，尚未通知同事。':'')
  if(j)return showTasks(q,msg)
