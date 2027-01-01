@@ -658,6 +658,7 @@ function trialTable(){
 }
 function record(){return ['智然体 · 本页对话记录','合成数据，用于体验。',...sess.turns.map(t=>t.q+'\n'+(t.text||t.reason))].join('\n\n')}
 function render(){
+ if(flight?.planner&&tab!==0)stopLive()
  if(tab===0&&sess.trialChat)fieldFlow.align()
  if(flight&&sess!==flight.owner)stopLive()
  abortVoice();drawer='';heading();drawLeft();drawRight();arrange()
@@ -984,7 +985,7 @@ const liveBase=typeof location!=='undefined'&&typeof api==='string'&&location.ho
 let serviceReason='',consentQuestion=null,localOnly=false
 let health='checking',opted=false,flight=null
 function liveModelLabel(){
- if(sess.trialChat)return '试验工具'
+ if(sess.trialChat)return sess.trialChat.auto&&health==='up'?'DeepSeek · 编排':'试验工具'
  if(sess.model===1)return 'Qwen · 演示'
  if(sess.model===2)return health==='up'?'DeepSeek · 实时':'实时 · 未连接'
  if(localOnly)return '本地演示'
@@ -992,7 +993,7 @@ function liveModelLabel(){
 }
 let probeVersion=0
 function liveNote(){
- if(sess.trialChat)return '<div class="liveline"><small>使用本表在浏览器计算 · 不发送给模型</small></div>'
+ if(sess.trialChat)return '<div class="liveline"><small>'+(sess.trialChat.auto&&health==='up'?'DeepSeek 在线 · 发送摘要前请确认':sess.trialChat.auto?'中转未连接 · 当前仅用本地工具':'只在本机读表和分析')+'</small></div>'
  const label=sess.model===2&&health==='up'?'DeepSeek · 实时':health==='up'?'DeepSeek 已在线 · 点击开始提问':health==='checking'?'检查实时连接':(serviceReason||'实时服务未连接')+' · 重试'
  return '<div class="liveline">'+button('connect',ico('Bot')+label,'livepick '+(health==='up'?'ready':''))+'<small>'+(sess.model===2?'公开示例专用 · 推理链路可能为明文':health==='up'?'首次使用请确认只发送公开内容。':'本地演示 · 可使用工具和合成数据，未接入实时回答。')+'</small></div>'
 }
@@ -1089,7 +1090,7 @@ function pending(){
  c.readOnly=true
  const composer=c.closest('.composer')
  composer.querySelectorAll('button').forEach(b=>b.disabled=true)
- composer.insertAdjacentHTML('afterbegin','<div class="line waiting" role="status">DeepSeek 正在处理，可能需要几十秒。'+button('stopLive','停止等待','pill')+'</div>')
+ composer.insertAdjacentHTML('afterbegin','<div class="line waiting" role="status" id="plannerProgress"><span id="autoStatus">DeepSeek 正在处理，可能需要几十秒。</span>'+button('stopLive','停止等待','pill')+'</div>')
 }
 function liveAction(k,n){
  if(tab===0&&sess.trialChat&&['model','depth','skills'].includes(k)){note('当前使用试验工具。结束本表对话后可切换模型和其他工具。');return true}
@@ -3113,7 +3114,7 @@ document.addEventListener('click',e=>{
  const target=e.target.closest('button[data-do^="ff"]')
  if(!target)return
  e.stopImmediatePropagation();e.preventDefault()
- if(busyFlow)return
+ if(busyFlow||flight?.planner)return
  busyFlow=true;target.disabled=true
  dispatch(target.dataset.do.slice(2),Number(target.dataset.j)).catch(e=>{
  if(guest&&$('ffErr'))$('ffErr').textContent=e.message
@@ -3152,8 +3153,9 @@ function pushTalk(q,text,trace='',html='',kind='analysis'){
 }
 function launchTalk(p,idx,q='',intro=''){
  const b=p.lots[idx]
- sess.trialChat={id:p.id,idx,rev:p.rev,plan:clone(b.plan),proposal:null}
+ sess.trialChat={auto:true,id:p.id,idx,rev:p.rev,plan:clone(b.plan),proposal:null}
  bindChat()
+ if(q&&health==='up'&&intro){tab=0;hide();render();trialPreview(q);return}
  answerTrial(q||'请分析这张试验表，给出复验建议',intro)
 }
 function joinTrial(a){
@@ -3183,11 +3185,208 @@ async function loadTalk(file,el){
  }catch(e){if(el.isConnected&&v===reading){el.value='';if(msg)msg.textContent=e.message;else err(e.message)}}
 }
 const talkInput=()=>filePicker('talkFile','上传试验表并对话','.csv,.tsv,.xlsx')+btn('TalkSample','用样表试聊')+'<p class="fine" id="talkRead" role="status">每行一次观测，包含材料、试点和产量。表格在当前浏览器计算。</p>'
+
+// Public trial mode: only coded evidence leaves this browser after one-run consent.
+const departmentNames={quality:'数据核查',selection:'复验筛选',comparison:'逐点剔除比较',evidence:'材料追溯',followup:'任务拟定'}
+const methodNames=['mean','nonloss','floor']
+let proposedRun=null
+function trialAliases(b,q){
+ const t=readBatch(b),mat=id=>'V'+(t.ids.indexOf(id)+1),site=s=>'E'+(t.sites.indexOf(s)+1)
+ const who=person(q)
+ const tokens=[...t.ids.map(x=>[x,mat(x)]),...t.sites.map(x=>[x,site(x)]),...(who?[[who,'试验员']]:[])].filter(x=>x[0]).sort((a,b)=>b[0].length-a[0].length)
+ const keys=new Map(tokens.map(([k,v])=>[k.toLowerCase(),v]))
+ let masked=q
+ if(tokens.length<=3000&&tokens.reduce((n,x)=>n+x[0].length,0)<35000){
+ const re=new RegExp(tokens.map(x=>x[0].replace(/[.*+?^`{}()|[\]\\$]/g,'\\$&')).join('|'),'gi')
+ masked=q.replace(re,k=>keys.get(k.toLowerCase()))
+ }else masked=''
+ const decode=s=>String(s).replace(/\b([EV])([1-9]\d*)\b/g,(all,k,n)=>(k==='V'?t.ids:t.sites)[n-1]||all)
+ return {t,mat,site,masked,decode,who}
+}
+function trialPreview(q){
+ const {p,c,b}=bindChat()
+ required(p.rev===c.rev,'项目已更新，请先按最新记录重算。')
+ const aliases=trialAliases(b,q)
+ proposedRun={id:p.id,idx:c.idx,rev:p.rev,plan:JSON.stringify(c.plan),session:sess,q,aliases,turn:sess.turns.length}
+ box('用 DeepSeek 安排分析',hint('模型按目标分步调度。每一步在本地读表，只把完成下一步所需的汇总交回模型。原表、编号对应表和对话历史留在这里。')+
+ area('autQuery','将发送的要求，可修改或删去敏感内容',aliases.masked,480)+
+ '<details><summary>本机代号与可发送范围</summary>'+hint(E(aliases.t.sites.slice(0,20).map((s,i)=>'E'+(i+1)+' = '+s).join('，')))+hint(E(aliases.t.ids.slice(0,20).map((s,i)=>'V'+(i+1)+' = '+s).join('，')))+hint('最多四张工单。发送代号、试点和材料数量、比较条件、待核类型、均产、对照增量、逐点差值、名单变化或任务类型。数字也可能敏感。模型不能写入决定、派发任务或修改原表。')+'</details>'+
+ hint('仅限公开或合成资料。经境外托管队列、团队 Mac 到推理路由，链路可能使用公网 HTTP。请核对上面的文字，未识别的姓名和编号需自行移除。')+
+ '<label class="ffcheck"><input type="checkbox" id="autConsent"> 我确认本次问题和上述汇总均可公开，同意本次多步调用</label>'+
+ bar(mainBtn('TalkRun','开始编排'),btn('TalkProbe','检查连接'),btn('TalkOffline','只在本地分析'))+hint(health==='up'?'推理服务在线。':'尚未检测到中转。可继续本地分析。'))
+}
+function codedPlan(b,plan){
+ const t=readBatch(b)
+ return {sites:plan.sites.map(s=>t.sites.indexOf(s)+1),quota:plan.quota,margin:plan.margin,mode:methodNames[plan.mode]}
+}
+function localPlan(x,t){
+ required(Array.isArray(x?.sites)&&x.sites.length>0&&x.sites.every(i=>Number.isInteger(i)&&t.sites[i-1])&&new Set(x.sites).size===x.sites.length&&methodNames.includes(x.mode)&&Number.isInteger(x.quota)&&x.quota>0&&x.quota<=100&&Number.isFinite(x.margin)&&Math.abs(x.margin)<=1e8,'模型返回的比较范围无效。')
+ return {sites:x.sites.map(i=>t.sites[i-1]),mode:methodNames.indexOf(x.mode),quota:x.quota,margin:x.margin}
+}
+function permitTicket(x,r){
+ const t=r.aliases.t
+ required(Object.hasOwn(departmentNames,x.dept)&&r.artifacts.length<4&&x.id==='s'+(r.artifacts.length+1)&&!r.artifacts.some(y=>y.dept===x.dept)&&JSON.stringify(x.depends_on)===JSON.stringify(r.artifacts.map(y=>y.id)),'步骤超限、重复或前置证据缺失。')
+ required(Number.isInteger(x.focus)&&x.focus>=0&&x.focus<=t.ids.length&&Number.isInteger(x.issue)&&x.issue>=0,'目标编号无效。')
+ const plan=localPlan(x.plan,t)
+ if(r.artifacts.length)required(JSON.stringify(plan)===JSON.stringify(r.plan),'步骤间的试点或筛选条件发生变化。请重新指定条件。')
+ if(x.dept==='selection')required(r.artifacts.some(x=>x.dept==='quality'),'缺少先行质量核查。')
+ if(x.dept==='followup')required(r.artifacts.some(x=>['quality','selection'].includes(x.dept)),'尚未取得待核或入选依据。')
+ return plan
+}
+function fieldAgent(x,r,b){
+ r.plan=permitTicket(x,r)
+ const {t,mat,site}=r.aliases
+ const a=calculate(b,r.plan),problems=a.r.issues
+ const problem=(z,i)=>({n:i+1,id:mat(z[1]),site:site(z[2]),reason:z[3]})
+ const agents={
+ quality:()=>({scope:r.plan.sites.map(site),control:mat(b.ck),hold:a.r.hold,issueCount:problems.length,issues:problems.slice(0,6).map(problem),comparable:a.rows.filter(y=>y.ok).length}),
+ selection:()=>({quota:r.plan.quota,scope:r.plan.sites.map(site),criterion:methodNames[r.plan.mode],hold:a.r.hold,tie:a.tie,selected:a.ids.slice(0,12).map(mat),selectedCount:a.ids.length,top:a.rank.slice(0,6).map(y=>({id:mat(y.id),mean:y.mean,delta:y.delta,worstDelta:y.low,wins:y.wins}))}),
+ evidence:()=>{
+ const id=t.ids[x.focus-1]||a.ids[0]||problems[0]?.[1]||b.ck
+ return {id:mat(id),unit:'相对对照差值，null表示缺测或冲突，不可比较',deltas:r.plan.sites.slice(0,12).map(s=>[site(s),problems.some(y=>y[2]===s&&[id,b.ck].includes(y[1]))||a.per(id,s)==null||a.per(b.ck,s)==null?null:tidy(a.per(id,s)-a.per(b.ck,s))]),issues:problems.map(problem).filter(z=>z.id===mat(id)).slice(0,4)}
+ },
+ comparison:()=>{
+ required(r.plan.sites.length>=2&&r.plan.sites.length<=12,'逐点剔除比较支持 2 至 12 个试点，请调整范围。')
+ return {metric:'每次仅去掉一个环境，其余环境重算，exclude表示被去掉的试点',scope:r.plan.sites.map(site),base:a.ids.slice(0,6).map(mat),omit:r.plan.sites.map(s=>{
+ const z=calculate(b,{...r.plan,sites:r.plan.sites.filter(v=>v!==s)})
+ return {exclude:site(s),selected:z.ids.slice(0,6).map(mat),hold:z.r.hold}
+ })}
+ },
+ followup:()=>{
+ const i=x.issue?x.issue-1:x.focus?problems.findIndex(z=>z[1]===t.ids[x.focus-1]):0
+ required(!x.issue||i<problems.length,'指定问题已不存在。')
+ const z=problems[i]
+ if(z){r.issue=i;return {type:'核查',target:problem(z,i),multiple:String(z[0]).includes('、')}}
+ required(a.ids.length&&!a.tie&&r.artifacts.some(y=>y.dept==='selection'),'尚未确定可复验名单，请明确核查对象。')
+ return {type:'复验',selected:a.ids.slice(0,12).map(mat)}
+ }}
+ const data=agents[x.dept]()
+ r.artifacts.push({id:x.id,dept:x.dept,data})
+ r.trace.push([x.id,departmentNames[x.dept],r.aliases.decode(x.purpose)])
+}
+function agentDraft(r,b,c,a,answer){
+ if(answer.draft==='none'||/不(?:要|用)?(?:派工|建任务|做决定|安排)|只分析|只比较/.test(r.q))return null
+ const has=k=>r.artifacts.some(z=>z.dept===k)
+ const decision=['both','decision'].includes(answer.draft),task=['task','both'].includes(answer.draft)
+ if(decision&&(!has('selection')||!a.ids.length||a.tie||a.r.hold))return null
+ if(task&&!has('followup'))return null
+ let job=null
+ if(task){
+ const issue=r.issue==null?null:a.r.issues[r.issue]
+ if(issue&&String(issue[0]).includes('、'))return null
+ const material=issue?issue[1]:a.ids.length===1?a.ids[0]:''
+ const name=issue?issue[1]+' · '+issue[2]:a.ids.join('、')
+ job={material,issue,who:r.aliases.who,due:dueDate(r.q),title:(issue?'核查 ':'复验 ')+name,instructions:issue?'回查 '+name+' 的'+issue[3]+'，附原始依据。':'落实 '+name+' 的复验安排，回填执行情况。'}
+ }
+ return {decision,job,ids:a.ids.slice(),why:explainPlan(r.plan)+'。'+summary(b,a)+'。',rev:c.rev,version:b.edits.length,plan:clone(r.plan)}
+}
+function showRun(r,v){
+ const {b,c}=bindChat()
+ const x=v.control
+ const trace=table(['步骤','部门','目的'],r.trace.map(row=>row.map(E)))
+ const a=calculate(b,r.plan)
+ const decode=r.aliases.decode
+ c.proposal=null
+ let extra=''
+ for(const z of r.artifacts){
+ const d=z.data
+ if(z.dept==='comparison')extra+=table(['暂不计入','名单变化'],d.omit.map(y=>[E(decode(y.exclude)),E(y.hold?'暂停比较':decode(y.selected.join('、')||'无入围'))]))
+ if(z.dept==='evidence')extra+=table([E(decode(d.id))+' · 试点','较对照差值'],d.deltas.map(([s,n])=>[E(decode(s)),n??'待核']))
+ }
+ if(x.status!=='finish'||!v.checked){
+ const local=r.artifacts.length?hint('以下为本地计算证据，未修改当前方案。'+E(explainPlan(r.plan)))+extra+sampleRows(b,a):''
+ return pushTalk(r.q,decode(x.message),'DeepSeek · 本次未生成可提交草案',(r.trace.length?trace:'')+local)
+ }
+ const draft=agentDraft(r,b,c,a,x)
+ c.plan=clone(r.plan);c.proposal=draft
+ const result=(r.artifacts.some(z=>z.dept==='selection')?talkSummary(b,a)+'\n':'')+decode(x.message)+(draft?'\n\n'+draftText(draft):x.draft!=='none'?'\n待核记录、并列或缺少依据，未生成可提交草案。':'')
+ const detail='<details open><summary>本轮实际调用 · '+r.trace.length+' 步</summary>'+trace+extra+'</details>'+sampleRows(b,a)
+ pushTalk(r.q,result,'DeepSeek · 独立审查通过 · '+explainPlan(r.plan)+' · '+b.unit,detail,draft?'draft':'analysis')
+}
+
+function stillCurrent(r,ctrl){
+ const p=talkProject()
+ if(!checkTicket(r)||sess.turns.length!==r.turn||ctrl.signal.aborted||flight?.ctrl!==ctrl||tab!==0)return false
+ if(durable.has(r.id)){
+ try{if(JSON.parse(saves().getItem(prefix+r.id)||'{}').rev!==p.rev)return false}catch{return false}
+ }
+ return true
+}
+async function trialLoop(r,query){
+ const {b,c}=bindChat(),ctrl=new AbortController(),owner=sess
+ const {t}=r.aliases
+ const work={...r,plan:clone(c.plan),trace:[],artifacts:[]}
+ const assertFresh=()=>required(stillCurrent(r,ctrl),'项目、筛选条件或对话已变化，已丢弃在途结果。')
+ const ask=async(path,body)=>{
+ assertFresh()
+ const res=await fetch(liveBase+'/api/live/'+path,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',signal:ctrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ required(res.ok,({403:'中转授权不可用',429:'请求频率或排队数量达到上限，请稍后重试',502:'模型未正常返回，请检查中转版本或稍后重试',503:'模型中转未在线',404:'请求已过期或授权结束'})[res.status]||'推理请求未完成')
+ const value=await res.json();assertFresh();return value
+ }
+ c.proposal=null
+ flight={owner,ctrl,q:r.q,planner:true};hide();render()
+ const timer=setTimeout(()=>ctrl.abort(),165000)
+ try{
+ for(let i=0;i<=4;i++){
+ const label=$('autoStatus')
+ if(label)label.textContent=(i?'已完成 '+work.trace.map(a=>a[1]).join('、')+'。':'')+'DeepSeek 正在调度或审查…'
+ const trial={v:1,entries:t.ids.length,sites:t.sites.length,plan:codedPlan(b,work.plan),artifacts:work.artifacts}
+ required(JSON.stringify(trial).length<6250,'汇总证据过长，请缩小试点范围。')
+ let a=await ask('ask',{q:query,p:0,skill:25,depth:1,history:[],trial})
+ while(a.wait){
+ await new Promise(ok=>setTimeout(ok,1350))
+ a=await ask('result',{id:a.id,receipt:a.receipt})
+ }
+ assertFresh()
+ required(a.model==='DeepSeek-V4.1-Flash-1214'&&a.p===0&&a.control&&Array.isArray(a.evidence)&&!a.evidence.length,'收到不匹配的结果，未采用。')
+ if(a.control.action==='report'){
+ required(['finish','clarify','unsupported'].includes(a.control.status)&&typeof a.control.message==='string'&&['none','decision','task','both'].includes(a.control.draft),'结果格式无效。')
+ if(a.control.status==='finish')required(a.checked===true&&work.artifacts.length,'本次结果未通过审查。')
+ flight=null;return showRun(work,a)
+ }
+ required(a.control.action==='dispatch_ticket'&&!a.checked,'派单通道无效。')
+ fieldAgent(a.control,work,b)
+ }
+ throw Error('已到达最大步骤。')
+ }catch(e){
+ if(flight?.ctrl===ctrl&&sess===owner&&tab===0){
+ const msg=ctrl.signal.aborted?'本轮超时，已停止。':e.message
+ note(msg+' 未提交任何写入。')
+ if(stillCurrent(r,ctrl))pushTalk(r.q,msg+'。没有同步决定或任务，可使用本地工具。','DeepSeek · 未完成',work.trace.length?table(['步骤','部门','目的'],work.trace.map(z=>z.map(E))):'')
+ }
+ }finally{clearTimeout(timer);if(flight?.ctrl===ctrl){flight=null;render()}}
+}
+function startTrialRun(){
+ const r=proposedRun
+ required(!flight&&checkTicket(r)&&r.turn===sess.turns.length,'当前试验已变化，请重新打开。')
+ required($('autConsent').checked,'请确认本次请求仅包含可公开资料。')
+ const q=txt('autQuery',480)
+ required(q&&!/(?:1[3-9]\d{9}|[\w.+-]+@[\w.-]+\.[a-z]+|(?:bearer\s+|sk-|ghp_|api[_ -]?key\s*[:=])[^\s]{5,}|私钥|密码[:：]|身份证号)/i.test(q),'请提供公开问题，并移除联系方式、凭据等敏感信息。')
+ required(health==='up','中转当前未连接。请检查连接，或选择只在本地分析。')
+ proposedRun=null
+ trialLoop(r,q)
+}
+function autoPrompt(q){
+ const c=chatState()
+ if(!c)return false
+ if(/^\/编排|^(请|让)?deepseek.*(编排|调度|调用|分析|安排|帮我)/i.test(q)){
+ try{trialPreview(q.replace(/^\/编排\s*/,'')||'检查资料，比较复验方案，列出待核任务。')}catch(e){note(e.message)}
+ return true
+ }
+ if(c.proposal||/^(\/|确认|取消|撤回|查看任务|收取反馈|结束本表|不要同步|本地)|^.{0,5}deepseek/i.test(q))return false
+ if(c.auto&&health==='up'){
+ try{trialPreview(q)}catch(e){note(e.message)}
+ return true
+ }
+ return false
+}
+
+
 function talkBar(){
  const c=chatState()
  if(!c)return ''
  const p=books.get(c.id)
- return '<div class="talkbar">'+btn('TalkBoard',ico('Table2')+E(p?.name||'项目已移除'),-1,'badge')+'<small>本地分析</small>'+btn('TalkEnd','结束本表对话',-1,'plain')+'</div>'
+ return '<div class="talkbar">'+btn('TalkBoard',ico('Table2')+E(p?.name||'项目已移除'),-1,'badge')+btn('TalkToggle',c.auto?'自动选工具':'仅本地',-1,'plain')+btn('TalkEnd','结束本表对话',-1,'plain')+'</div>'
 }
 const talkProject=()=>chatState()&&books.get(chatState().id)
 function talkRail(){
@@ -3204,7 +3403,7 @@ function talkTurn(t,j){
  if(t.rev!==p.rev)controls=hint('工作台已更新，旧草案不可提交。')+mainBtn('TalkReload','按最新记录重算')
  else if(t.kind==='draft')controls=bar(mainBtn('TalkConfirm','确认并同步到工作台'),btn('TalkCancel','撤回草案'))
  else if(t.kind==='tasks')controls=taskTools(p,c)
- else controls=bar(mainBtn('TalkPrepare','拟定决定和任务'),btn('TalkEvidence','查看逐点依据'),btn('TalkAdvice','请 DeepSeek 讨论'),btn('TalkTasks','任务与反馈'),btn('TalkBoard','去工作台'))
+ else controls=bar(mainBtn('TalkOrch','DeepSeek 编排'),btn('TalkPrepare','拟定决定和任务'),btn('TalkEvidence','查看逐点依据'),btn('TalkAdvice','请 DeepSeek 讨论'),btn('TalkTasks','任务与反馈'),btn('TalkBoard','去工作台'))
  if(!durable.has(c.id))controls+=bar(btn('TalkPersist','保存到本机'),'<small>临时项目，刷新会丢失</small>')
  }
  return '<div class="turn"><div class="mine">'+E(t.q)+'</div><div class="agent">'+logo+'智然体 '+tag('试验助手')+'</div><div class="answer ff trpanel"><small>'+E(t.label)+'</small><p>'+E(t.text)+'</p>'+(t.html||'')+'<small>'+E(t.trace)+'</small>'+controls+'</div></div>'
@@ -3305,6 +3504,9 @@ function dueDate(q){
  return n?ymd(countWord(n[1])):/今天|今日/.test(q)?ymd():/明天|明日/.test(q)?ymd(1):/后天/.test(q)?ymd(2):''
 }
 function person(q){
+ const assignment=q.match(/(?:负责人|交给|改派给|派给|指派给|让|改由|由)[^，。；]+/)
+ if(assignment)q=assignment[0]
+ else q=q.replace(/^请(?=核|筛|分析|比较|检查|帮|挑|选|先|把|查|给|推荐|找|提出|按|审)/,'')
  const m=q.match(/(?:负责人(?:改为|是|为|换成)?|改派给|交给|派给|安排给|分配给|指派给|换成|改由|请|让|由)\s*[：:]?\s*([\u4e00-\u9fa5a-zA-Z0-9_·-]{1,24}?)(?=在|于|去|来|负责|明天|后天|今天|本周|下周|周[一二三四五六日]|截止|确认|核查|核实|核对|复核|回查|复验|复试|补|落实|跟进|处理|做|调查|完成|[，。、,\s；]|$)/)
  const tail=q.match(/(?:^|[，、,； ])([a-zA-Z0-9_一-龥]{2,6})负责/)
  if(!m&&tail&&!/谁|材料|任务|复验|人$/.test(tail[1]))return tail[1]
@@ -3422,6 +3624,7 @@ function answerTrial(q,intro=''){
  }
 }
 function talkAsk(q){
+ if(autoPrompt(q))return true
  if(q==='/结束试验'||q==='结束本表对话'){endTalk();return true}
  if(chatState()&&/^(请|让)?[Dd]eep[Ss]eek/.test(q)){try{previewAdvice()}catch(e){note(e.message)}return true}
  if(q==='/试验助手'||q==='/对话试验'){attachDialog();return true}
@@ -3434,6 +3637,11 @@ function endTalk(){
  delete sess.trialChat;sess.draft='';active='';ctx=null;hide();render()
 }
 function talkAction(k){
+ if(k==='TalkOrch')return trialPreview(sess.draft.trim()||sess.turns.at(-1)?.q||'比较试点，建议复验名单和后续安排')
+ if(k==='TalkRun')return startTrialRun()
+ if(k==='TalkOffline'){required(checkTicket(proposedRun),'请重新打开这项分析。');const q=proposedRun.q;proposedRun=null;chatState().auto=false;hide();return answerTrial(q)}
+ if(k==='TalkToggle'){chatState().auto=!chatState().auto;render();return}
+
  if(k==='TalkAdvice')return previewAdvice()
  if(k==='TalkSendAdvice')return askAdvice()
  if(k==='TalkProbe'){probeLive().then(()=>err(health==='up'?'实时连接可用。':'推理服务未连接，本地比较和决策可继续。'));return}
