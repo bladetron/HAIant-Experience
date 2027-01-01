@@ -139,6 +139,7 @@ SOFTWARE.
  .smallbrand svg{width:22px}.smallbrand small{font-size:11px;font-weight:400}
 }
 @media(max-width:365px){#top nav button{font-size:12px}}
+.liveline{margin:12px auto 0;display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;line-height:1.4}.liveline small{font-size:12px}.livepick{padding:5px 9px;font-size:13px;color:#4b655a;line-height:1.35}.livepick.ready{background:#e1f0df;color:#155841;font-weight:600}.generated{white-space:pre-wrap;overflow-wrap:anywhere}.waiting{font-size:13px;color:#1b5840}.fact{margin-top:14px;padding:10px;border-radius:12px;background:#f0f5ee;font-size:14px}.fact pre{font-size:13px;line-height:1.6}.fact .scroll{background:#fff}.artifact>p{white-space:pre-wrap}.dock .liveline{margin-top:3px}.dock .liveline small{font-size:11px}@media(max-width:700px){.liveline{gap:3px}.dock small{display:none}.liveline small{font-size:11px}.livepick{font-size:12px}}
 </style></head>
 <body spellcheck="false"><div id="app"><aside id="left" aria-label="项目与对话"></aside><div id="center"><header id="top"></header><main id="main"><noscript>请启用 JavaScript 后使用智然体。</noscript></main></div><aside id="right" aria-label="产物与浏览器"></aside><button id="mask" data-do="dismiss" aria-label="关闭侧栏"></button></div><dialog id="modal"></dialog><div id="deep" hidden><div><button id="back">返回智然体</button><span>独立案例内的会议草稿请在案例中单独导出</span></div><iframe title="水稻品比会完整案例" sandbox="allow-scripts allow-modals allow-downloads"></iframe></div><div id="msg" role="status"></div>
 <script>
@@ -396,27 +397,30 @@ const blank=scope=>({scope,model:0,depth:1,custom:0,art:-1,browser:false,trail:[
 let sess=blank(0),sessions=[sess],tab=0,view='',detail=-1,detailTurn=null,noticeTimer
 const latest=()=>[...sess.turns].reverse().find(t=>t.i>=0)
 function remember(t){
- if(t.i>=0)visited.add(t.i)
+ if(t.i>=0&&t.i<12)visited.add(t.i)
 }
 function start(p=0){
- sess=blank(p);sessions.unshift(sess);tab=0;hide();render()
+ sess=Object.assign(blank(p),{model:sess.model,depth:sess.depth});sessions.unshift(sess);tab=0;hide();render()
 }
 function ask(s,forced=null){
+ if(flight)return
  s=s.trim().slice(0,500)
  if(!s)return
  if(s==='/'){openSkills();return}
- const prev=latest()
+ if(sess.model===2)return liveAsk(s,forced)
+ const prev=latest()?.live?null:latest()
  const x=route(s,prev,sess.scope,forced)
  if(x.i>=0&&x.p&&!sess.scope)sess.scope=x.p
  x.q=s;x.model=sess.model;x.depth=sess.depth;sess.turns.push(x);remember(x)
  if(x.i>=0){sess.browser=false;sess.art=sess.turns.length-1;sess.trail=[-1];sess.cursor=0}
  sess.draft='';sess.skill=null;tab=0;hide();render()
 }
-const disclosure='<p class="disclose">合成数据 · 模型切换为演示，回答由本地规则生成</p>'
+
 function home(){
- return field+'<div class="start">'+seed+'<h1>今天，想研究什么？</h1>'+project()+compose()+suggest(prompts[sess.scope],true)+disclosure+'</div>'
+ return field+'<div class="start">'+seed+'<h1>今天，想研究什么？</h1>'+project()+compose()+suggest(prompts[sess.scope],true)+liveNote()+'</div>'
 }
 function turn(t,j){
+ if(t.live)return liveTurn(t,j)
  let body='<div class="turn"><div class="mine">'+esc(t.q)+'</div><div class="agent">'+logo+'智然体 '+(t.i>=0?tag(skills[t.i])+'<small>'+profiles[t.model]+' · '+depths[t.depth]+' · 演示</small>':'')+'</div><div class="answer">'
  if(t.i<0)return body+'<p>'+esc(t.reason)+'</p>'+(t.i===-3&&t.other!==sess.scope?button('switchAsk','切换至'+names[t.other]+'并重问','pill','data-j="'+j+'"'):suggest(prompts[sess.scope]))+'</div></div>'
  const facts='<details class="tooltrace"><summary>'+esc(t.trace)+'</summary><p>'+esc(names[t.p])+' · '+esc(topics[t.i][2])+'。'+esc(topics[t.i][1])+'</p></details>'
@@ -424,7 +428,7 @@ function turn(t,j){
  return body+reply(t,j,facts)+'<div class="foot"><div class="metadata">'+act('detail',t.i===11?'完整名单':t.i===9?'查看模板':t.i===8||t.i===10?'展开回放':'查看依据','FileSearch')+act('save',sess.saved.includes(j)?'已放入工作台':'放入工作台',sess.saved.includes(j)?'Check':'Bookmark')+act('share','带到群聊','MessagesSquare')+'</div>'+(t.i===4?act('deep','完整品比会','Rows3'):'')+'</div>'+(j===sess.turns.length-1?suggest(t.next):'')+'</div></div>'
 }
 function chat(){
- return '<div class="line subbar">'+project()+button('new',ico('SquarePen')+'新对话')+'</div><div class="transcript" id="transcript"><div class="thread">'+sess.turns.map(turn).join('')+'</div></div><div class="dock">'+compose()+disclosure+'</div>'
+ return '<div class="line subbar">'+project()+button('new',ico('SquarePen')+'新对话')+'</div><div class="transcript" id="transcript"><div class="thread">'+sess.turns.map(turn).join('')+'</div></div><div class="dock">'+compose()+liveNote()+'</div>'
 }
 function title(t,cap){return '<div class="line"><h2>'+t+'</h2>'+project()+'</div><p class="fine">'+cap+'</p>'}
 const task=(cmd,title,desc,i,icoName='FileText')=>button(cmd,ico(icoName)+'<div><b>'+esc(title)+'</b><small>'+esc(desc)+'</small></div>'+ico('ChevronRight'),'task','data-j="'+i+'"')
@@ -447,10 +451,11 @@ function team(){
 }
 function record(){return ['智然体 · 本页对话记录','合成数据，用于体验。',...sess.turns.map(t=>t.q+'\n'+(t.text||t.reason))].join('\n\n')}
 function render(){
+ if(flight&&(sess!==flight.owner||tab!==0))stopLive()
  abortVoice();drawer='';heading();drawLeft();drawRight();arrange()
  main.className=tab===0&&sess.turns.length?'chat':''
  main.innerHTML=tab===0?(sess.turns.length?chat():home()):tab===1?workbench():tab===2?knowledge():tab===3?team():review()
- main.scrollTop=0
+ pending();main.scrollTop=0
  if($('transcript'))scrollTurn(sess.turns.length-1)
 }
 function scrollTurn(j){
@@ -501,7 +506,7 @@ function chooseSkill(i){
  sess.skill=i;sess.draft=q.startsWith('/')||!q?example(i):q;tab=0;hide();render();$('input').focus()
 }
 function selectProject(p){
- if(p!==sess.scope||sess.custom){const page=tab===4?0:tab;if(sess.turns.length||sess.messages.length||sess.team)start(p);else sess=Object.assign(sess,blank(p));tab=page}
+ if(p!==sess.scope||sess.custom){const page=tab===4?0:tab;if(sess.turns.length||sess.messages.length||sess.team)start(p);else sess=Object.assign(sess,blank(p),{model:sess.model,depth:sess.depth});tab=page}
  hide();render()
 }
 document.addEventListener('input',e=>{
@@ -537,6 +542,8 @@ document.addEventListener('click',e=>{
  if(a==='deep'||k==='deep')return openDeep()
  if(!k)return
  if(voice&&k!=='mic')abortVoice()
+ if(liveAction(k,n))return
+ if(flight){stopLive();render()}
  if(sideAction(k,n))return
  if(k.startsWith('tab')){tab=+k.slice(-1);hide();render();return}
  if(k.startsWith('scope'))return selectProject(+k.slice(-1))
@@ -564,12 +571,12 @@ document.addEventListener('click',e=>{
  if(k==='project')return show('project','选择课题',names.map((s,i)=>task('scope'+i,s,i===sess.scope?'当前课题':i?'使用该课题的合成资料':'自动识别示例课题',i,i===sess.scope?'Check':'FolderOpen')).join('')+'<p class="fine">已有记录时，切换课题将新开对话，原对话可从历史找回。</p>')
  if(k==='restore'){sess=sessions[n];tab=0;hide();render();return}
  if(k==='attach')return show('attach','选择示例资料',library(sess.scope).map(([s,d],i)=>task('cite',s,d.slice(0,52),i)).join('')+'<p class="fine">选中摘录会在对话中直接查阅。仅使用合成资料，不上传真实文件。</p>')
- if(k==='help'||k==='about')return show('help','智然体 · 访客体验','<p>输入材料编号或任务，智然体会按关键词匹配已有技能。也可以输入 / 选技能、用 + 查资料。</p>'+suggest(prompts[sess.scope])+'<p class="fine">本页使用合成数据和预先生成的专业结果，支持指定任务的本地计算与追问，不提供开放式模型问答、审批或真人群发。个人记录仅在本页保留，反馈需手动提交。</p>'+button('skills','查看可用技能','pill'))
+ if(k==='help'||k==='about')return show('help','智然体 · 访客体验','<p>输入材料编号或任务，智然体会按关键词匹配已有技能。也可以输入 / 选技能、用 + 查资料。</p>'+suggest(prompts[sess.scope])+'<p class="fine">本页使用合成数据和预先生成的专业结果，支持指定任务的本地计算与追问，演示模式不提供自由问答，实时模式也不会审批或真人群发。实时模式另经确认，提问交给团队网关。反馈需手动提交。</p>'+button('skills','查看可用技能','pill'))
 })
 const side=$('left'),rail=$('right'),shell=$('app')
 const compact=()=>window.matchMedia?.('(max-width:1040px)').matches??false
 const mobile=()=>window.matchMedia?.('(max-width:760px)').matches??false
-const profiles=['DeepSeek V4.1 Flash','Qwen3.5 9B'],depths=['快速','标准','深入']
+const profiles=['DeepSeek V4.1 Flash','Qwen3.5 9B','DeepSeek 实时'],depths=['快速','标准','深入']
 const projectIcons=['FolderOpen','Wheat','Sprout','Leaf'],projects=names.map((name,p)=>({name,p}))
 const projectName=()=>projects[sess.custom||sess.scope].name
 let drawer='',hideLeft=false,hideRight=false,voice=null
@@ -604,7 +611,7 @@ function toggle(part,open=false){
 function heading(){
  $('top').innerHTML=iconBtn('toggleL','PanelLeft','打开项目和对话','openL')+'<div class="smallbrand">'+logo+'智然体 <small>HAIant</small></div><nav aria-label="主导航">'+tabs.map((s,i)=>button('tab'+i,ico(glyph[i])+s,tab===i?'on':'','aria-pressed="'+(tab===i)+'"')).join('')+'</nav>'+iconBtn('toggleR','PanelRight','打开产物和浏览器','openR')
 }
-const options=[['选择模型','模型预览使用本地样例。未连接本机或 Spark，不会把提问发给模型。',[['DeepSeek V4.1 Flash','演示 · 先给结论，再查看依据'],['Qwen3.5 9B','演示 · 先列来源，再核对结果']]],['思考深度','控制本地样例的核对步骤和展示内容，不改变模型推理预算。',[['快速','先给简明结论，图表放在产物中'],['标准','展示结论、结果预览和可展开的依据'],['深入','补充计算口径、检查步骤与适用限制']]]]
+const options=[['选择模型','前两项为本地规则演示。选择真实推理后，先检查连接并询问是否发送。',[['DeepSeek V4.1 Flash','演示 · 先给结论，再查看依据'],['Qwen3.5 9B','演示 · 先列来源，再核对结果'],['DeepSeek · 真实推理','连接团队网关，自由提问并调用合成试验工具']]],['思考深度','实时模式调节回答详略与输出长度。演示模式调整展示的核对步骤。',[['快速','先给简明结论，图表放在产物中'],['标准','展示结论、结果预览和可展开的依据'],['深入','补充计算口径、检查步骤与适用限制']]]]
 function settings(n){
  let [title,desc,items]=options[n]
  show('prefs',title,'<p class="fine">'+desc+'</p>'+items.map(([name,d],j)=>task(n?'setDepth':'setModel',name,d,j,(n?sess.depth:sess.model)===j?'Check':n?'Brain':'Bot')).join(''))
@@ -614,8 +621,9 @@ function compose(){
  return '<div class="composer">'+(v==null?'':'<div class="metadata">'+button('detach',ico('Sparkles')+skills[v]+ico('X'),'badge','title="取消指定技能"')+'</div>')+'<textarea id="input" aria-label="对话输入" rows="2" maxlength="500" placeholder="'+(sess.turns.length?'继续追问，或直接修改条件…':'说说你想研究什么，输入 / 选择技能')+'">'+esc(sess.draft)+'</textarea><div id="speech" role="status"></div><div class="tools"><div>'+ib('attach','Plus','选择资料')+button('model','<span>'+mod+'</span>'+ico('ChevronDown'),'model','aria-label="选择模型，当前为'+mod+'演示"')+button('depth',ico('Brain')+depths[sess.depth]+ico('ChevronDown'),'depth','aria-label="思考深度，当前为'+depths[sess.depth]+'"')+'</div><div>'+iconBtn('skills','Sparkles','选择技能')+iconBtn('mic','Mic','语音输入','mic')+button('send',ico('ArrowUp'),'send','aria-label="发送" id="send" '+(sess.draft.trim()?'':'disabled'))+'</div></div></div>'
 }
 const artTitles=['测配草案','小区布局图','产量与稳定性','性状预测解读','品比核查表','区试对账单','资料摘录','补件清单','简报复核记录','专家模板','团队协作记录','入选材料清单']
-const artifactTitle=t=>t.i===2?(t.params.sort===3?'玉米 · 稳定性比较':t.site>=0?'玉米 · '+['北','东','南','西'][t.site]+'点产量':'玉米 · 四点试验'):(t.code?t.code+' · ':'')+artTitles[t.i]
+const artifactTitle=t=>t.live?(t.logs[0]?.name||'自由问答'):t.i===2?(t.params.sort===3?'玉米 · 稳定性比较':t.site>=0?'玉米 · '+['北','东','南','西'][t.site]+'点产量':'玉米 · 四点试验'):(t.code?t.code+' · ':'')+artTitles[t.i]
 function audit(t){
+ if(t.live)return '模型生成的文字请人工复核。工具记录来自合成演示资料，不能视作正式试验或执行回执。'
  const checks=['比较双亲类别与本轮配组方向。候选仍需田间验证。','测试材料各占一个小区，每个区组都要重复两个对照。该布局未随机化。','四个试点等权，每份材料的四点产量之和除以 4。M02 为 (740 + 719 + 690 + 703) ÷ 4 = 713 公斤/亩。ASV 越小，环境互作越弱，不能据此判定显著增产。','先核对模型是否返回数值和单位，再与真实表型比对。返回成功不等于预测有效。','先查每个点的原始记录，再检查极端值和品质门槛。没有区组与重复信息时，仅作描述比较。','逐笔计算台账均值，再与同年同地汇总稿对照。不能用下一年的品比记录纠正区试数字。','核对文档名称、试验年度和材料编号。截图片段不能替代完整台账。','对照示例清单逐项核验，缺件不等于不合格。草稿不会提交审批。','先核调用次数，再核引用编号。仍有分歧的工单交人工复核。','草案仅用于本次讨论。再次使用前还要核验原始来源和权限。','重复确认不能产生第二个协作空间。联调回放不代表真实消息送达。','只比较三个试点记录完整的材料，先应用倒伏条件，再按均产排序并向上取整。没有上一年度记录。']
  if(t.i===2&&t.site>=0){const r=P.stats.find(x=>x[0]===t.winner);return '按同一试点的产量排序。'+r[0]+' 为 '+r[3][t.site]+' 公斤/亩，比该点对照高 '+(r[3][t.site]-P.stats.at(-1)[3][t.site])+' 公斤/亩。单点表现不能代替四点结果。'}
  return checks[t.i]
@@ -625,6 +633,7 @@ function reply(t,j,facts){
  return (t.model?source:'')+'<p>'+esc(t.text)+'</p>'+(!t.model?source:'')+(t.depth===2?'<div class="audit"><strong>复核说明</strong><p>'+esc(audit(t))+'</p></div>':'')+(t.depth===2?t.extra:'')+item('inspect',ico(t.i===2?'ChartNoAxesCombined':'FileText')+'<span>'+esc(artifactTitle(t))+'<small>查看产物</small></span>'+ico('PanelRight'),j,'artifactLink')
 }
 function artifactContent(t){
+ if(t.live)return t.extra
  if(t.i===11)return table(['材料','均产','最高倒伏级'],t.ids.map(id=>{const r=L.find(v=>v[0]===id);return [id,Number(((r[1]+r[2]+r[3])/3).toFixed(2)),r[4]]}))
  return t.extra
 }
@@ -635,7 +644,7 @@ function artBody(){
  return '<div class="noart"><div class="exampletag">示例产物</div><h3>'+['','玉米四点均产比较','水稻 C05 品比核查','油菜入选材料'][p]+'</h3>'+t.extra+button('run','在对话中分析'+ico('ArrowUpRight'),'pill','data-j="'+i+'"')+'</div><p class="hint">分析后，图表、清单和报告会按对话保存在这里。</p>'
  }
  const {t,j}=rows.find(r=>r.j===sess.art)||rows[0]
- return '<div class="line meta"><span>'+skills[t.i]+' · 第 '+(j+1)+' 轮</span>'+item('export',ico('Download')+'导出',j,'plain')+'</div><h3>'+esc(artifactTitle(t))+'</h3><div class="artifact">'+artifactContent(t)+'<p>'+esc(t.text)+'</p><details><summary>来源与核对方法</summary>'+esc(t.trace)+'<p>'+esc(audit(t))+'</p></details></div><div class="line commands">'+item('locate',ico('MessageSquareText')+'定位对话',j)+item('evidence','查看依据'+ico('ArrowUpRight'),j)+'</div>'+(rows.length>1?'<div class="sidecap">本次对话 · '+rows.length+' 份产物</div>'+rows.map(r=>item('pick',ico('FileText')+'<span>'+esc(r.t.q)+'</span>',r.j,'chatlink '+(r.j===j?'current':''))).join(''):'')
+ return '<div class="line meta"><span>'+skills[t.i]+' · 第 '+(j+1)+' 轮</span>'+item('export',ico('Download')+'导出',j,'plain')+'</div><h3>'+esc(artifactTitle(t))+'</h3><div class="artifact">'+artifactContent(t)+'<p>'+esc(t.text)+'</p><details><summary>来源与核对方法</summary>'+esc(t.trace)+'<p>'+esc(audit(t))+'</p></details></div><div class="line commands">'+item('locate',ico('MessageSquareText')+'定位对话',j)+(t.live?item('share',ico('MessagesSquare')+'讨论',j):item('evidence','查看依据'+ico('ArrowUpRight'),j))+'</div>'+(rows.length>1?'<div class="sidecap">本次对话 · '+rows.length+' 份产物</div>'+rows.map(r=>item('pick',ico('FileText')+'<span>'+esc(r.t.q)+'</span>',r.j,'chatlink '+(r.j===j?'current':''))).join(''):'')
 }
 function drawRight(){
  rail.innerHTML='<div class="line railhead">'+button('art',ico('Files')+'产物',sess.browser?'':'active')+button('browse',ico('Globe')+'浏览器',sess.browser?'active':'')+iconBtn('toggleR','PanelRight','收起右栏')+'</div><div class="innerRail">'+(sess.browser?browserBody():artBody())+'</div>'
@@ -762,6 +771,107 @@ document.addEventListener('keydown',e=>{
 })
 window.addEventListener('resize',()=>{if(drawer==='R'&&!compact()||drawer==='L'&&!mobile())drawer='';arrange()})
 window.addEventListener('pagehide',abortVoice)
+
+const liveBase=typeof location!=='undefined'&&typeof api==='string'&&location.hostname==='bladetron.github.io'?api:''
+let health='checking',opted=false,flight=null
+function liveNote(){
+ const label=sess.model===2?'DeepSeek · 实时':health==='up'?'连接 DeepSeek，试试自由提问':health==='checking'?'检查实时连接':'实时服务未连接 · 重试'
+ return '<div class="liveline">'+button('connect',ico('Bot')+label,'livepick '+(health==='up'?'ready':''))+'<small>'+(sess.model===2?'公开示例专用 · 推理链路可能为明文':'当前为合成数据演示，回答由本地规则生成。')+'</small></div>'
+}
+async function probeLive(choose=false){
+ try{
+ const r=await fetch(liveBase+'/api/live/online',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(6500)})
+ health=r.ok&&(await r.json()).online?'up':'down'
+ }catch{health='down'}
+ const line=document.querySelector('.liveline')
+ if(line)line.outerHTML=liveNote()
+ if(choose){
+ if(health==='up')acceptLive()
+ else show('no-live','实时服务未连接','<p>这条网络尚未连通推理服务，未发送问题。可稍后重试，或使用合成样例。</p>'+button('connect','重新检测','primary')+' '+button('setDemo','使用本地演示','pill'))
+ }
+}
+function acceptLive(){
+ if(opted){sess.model=2;hide();render();return}
+ show('permit','使用真实 DeepSeek','<p>问题及最近四轮实时问答会经境外托管队列和团队 Mac 发送至 Spark。现有推理路由可能经过公网 HTTP 明文链路。请仅输入可公开的示例，不要填写个人信息、密钥或未公开数据。</p><p class="fine">可自由提问，模型可查询演示数据、执行计算、起草建议。不会读写团队私有文件、审批或向真人发消息。结果需人工核实。</p>'+button('optIn','仅使用公开示例，开始提问','primary')+' '+button('close','取消','pill'))
+}
+function stopLive(){
+ if(flight){flight.ctrl.abort();flight=null}
+}
+function formatAnswer(text){
+ const lines=text.split('\n'),out=[]
+ for(let n=0;n<lines.length;n++){
+ const split=v=>v.trim().replace(/^\||\|$/g,'').split('|').map(c=>esc(c.trim()))
+ if(lines[n].includes('|')&&/^\s*\|?[: \-]+\|[|: \-]+$/.test(lines[n+1]||'')){
+ const head=split(lines[n++]),rows=[]
+ while(n+1<lines.length&&lines[n+1].includes('|'))rows.push(split(lines[++n]))
+ out.push(table(head,rows))
+ }else out.push(esc(lines[n]).replace(/\*\*([^*\n]{1,150})\*\*/g,'<strong>$1</strong>'))
+ }
+ return out.join('\n')
+}
+function liveTurn(t,j){
+ const action=(k,title,icon)=>item(k,ico(icon)+title,j)
+ return '<div class="turn"><div class="mine">'+esc(t.q)+'</div><div class="agent">'+logo+'智然体 '+tag('真实推理')+'<small>DeepSeek V4.1 Flash · '+depths[t.depth]+'</small></div><div class="answer"><p class="generated">'+formatAnswer(t.text)+'</p><div class="foot"><div class="metadata">'+action('inspect',t.logs.length?'查看计算依据':'查看回答','PanelRight')+action('save',sess.saved.includes(j)?'已放入工作台':'放入工作台','Bookmark')+action('share','带到群聊','MessagesSquare')+'</div></div></div></div>'
+}
+function evidenceHtml(t){
+ return t.logs.map(g=>{
+ const v=g.value,tableOk=Array.isArray(v?.列)&&Array.isArray(v?.数据)&&v.数据.every(Array.isArray)
+ let body=tableOk?table(v.列.map(esc),v.数据.map(r=>r.map(esc))):''
+ let detail=tableOk?Object.fromEntries(Object.entries(v).filter(([k])=>!['列','数据'].includes(k))):v
+ return '<section class="fact"><b>'+esc(g.name)+'</b>'+body+'<pre>'+esc(JSON.stringify(detail,null,2))+'</pre></section>'
+ }).join('')
+}
+async function liveAsk(q,forced){
+ if(flight)return note('正在回答上一个问题')
+ if(/(?:1[3-9]\d{9}|[\w.+-]+@[\w.-]+\.[a-z]+|(?:bearer\s+|sk-|gk[_]live_|ghp[_]|api[_ -]?key\s*[:=])[^\s]{5,}|私钥|密码[:：]|身份证号)/i.test(q))return note('疑似含联系方式或密钥，请先删除。')
+ if(!opted)return acceptLive()
+ const owner=sess,ctrl=new AbortController(),version=owner.turns.length
+ const input={q,p:owner.scope,depth:owner.depth,skill:forced??-1,history:owner.turns.filter(t=>t.live).slice(-4).map(t=>[t.q,t.text.slice(0,940)])}
+ flight={owner,ctrl,q};owner.draft=q;tab=0;hide();render()
+ const timer=setTimeout(()=>ctrl.abort(),90000)
+ async function request(path,b){
+ const r=await fetch(liveBase+'/api/live/'+path,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:ctrl.signal})
+ if(!r.ok)throw Error(String(r.status))
+ return r.json()
+ }
+ try{
+ let a=await request('ask',input)
+ while(a.wait){
+ await new Promise(resolve=>setTimeout(resolve,1450))
+ a=await request('result',{id:a.id,receipt:a.receipt})
+ }
+ if(ctrl.signal.aborted||sess!==owner||owner.turns.length!==version||!flight||flight.ctrl!==ctrl)return
+ if(a.model!=='DeepSeek-V4.1-Flash-1214'||typeof a.text!=='string'||!Array.isArray(a.evidence)||(input.p&&a.p!==input.p)||![0,1,2,3].includes(a.p))throw Error('invalid')
+ const logs=a.evidence.filter(x=>Number.isInteger(x.i)&&x.i>=0&&x.i<12).map(x=>({i:x.i,name:skills[x.i],value:x.value}))
+ const t={live:true,model:2,depth:input.depth,p:a.p,q,text:a.text,logs,i:12,trace:logs.map(x=>x.name).join('、')||'通用问答，未调用数据工具'}
+ t.extra=evidenceHtml(t)
+ logs.forEach(x=>visited.add(x.i));owner.scope=a.p;owner.turns.push(t);owner.art=version;owner.trail=[-1];owner.cursor=0;owner.skill=null;owner.draft='';owner.browser=false;health='up'
+ }catch(e){
+ if(flight?.ctrl===ctrl){if(e.message!=='429')health='down';note(e.message==='429'?'当前排队人数较多，请稍后重试。':'未取得模型答复，问题已保留。请检查连接或重试。')}
+ }finally{
+ clearTimeout(timer)
+ if(flight?.ctrl===ctrl){flight=null;render()}
+ }
+}
+function pending(){
+ if(!flight)return
+ const c=$('input');if(!c)return
+ c.readOnly=true
+ const composer=c.closest('.composer')
+ composer.querySelectorAll('button').forEach(b=>b.disabled=true)
+ composer.insertAdjacentHTML('afterbegin','<div class="line waiting" role="status">DeepSeek 正在处理，可能需要几十秒。'+button('stopLive','停止等待','pill')+'</div>')
+}
+function liveAction(k,n){
+ if(k==='connect'){hide();probeLive(true);return true}
+ if(k==='optIn'){opted=true;sess.model=2;hide();render();return true}
+ if(k==='setDemo'){sess.model=0;hide();render();return true}
+ if(k==='stopLive'){stopLive();render();return true}
+ if(k==='setModel'&&n===2){hide();probeLive(true);return true}
+ return false
+}
+skills.push('DeepSeek')
+artTitles.push('回答与依据')
+if(typeof location!=='undefined'&&location.protocol!=='file:')probeLive()
 
 
 render()
