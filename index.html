@@ -314,6 +314,7 @@ progress{display:block;appearance:none;width:100%;height:6px;border:0;margin-top
 .livebadge{font-size:13px;color:var(--muted);max-width:100%}
 @media(max-width:580px){.treebranch{gap:12px}.nodework{font-size:12px;padding:6px;flex-direction:column;gap:1px}.extrabar button{font-size:13px;padding:6px 9px}}
 
+.trialbox{line-height:1.6;overflow-wrap:anywhere;min-width:0}.trialbox label{display:block;margin:12px 0;color:#27483d;font-weight:550}.trialbox textarea,.trialbox select{display:block;width:100%;min-width:0;max-width:100%;font:400 15px/1.55 inherit;color:inherit;background:white;padding:10px;border:1px solid #d7e3dd;border-radius:12px;margin:5px 0}.trialbox input[type=checkbox]{width:auto;accent-color:#246749}.trialbox small,.trialdesk small{font-size:13px;color:#506960}.trialbox summary{cursor:pointer;padding:10px 0;color:#935214}.trialbox .scroll{max-height:280px;overflow:auto}.trialbox #trialHint{color:#975020}.trialSites{display:flex;flex-wrap:wrap;gap:8px}.trialSites label{margin:0;background:#eef5ef;padding:6px 12px;border-radius:12px}.trialdesk{overflow-wrap:anywhere}.start .trialentry{margin:8px auto 0;font-size:13px;color:#2b6754;display:inline-flex;align-items:center;gap:5px;background:transparent;padding:8px 12px;border:0}.trialentry svg{width:16px;height:16px}@media(max-width:580px){.trialbox textarea,.trialbox select{font-size:16px}.trialbox button,.trialbox .filepick{min-height:42px}.trialbox .workbtns{flex-wrap:wrap}}
 </style></head>
 <body spellcheck="false"><div id="app"><aside id="left" aria-label="项目与对话"></aside><div id="center"><header id="top"></header><main id="main"><noscript>请启用 JavaScript 后使用智然体。</noscript></main></div><aside id="right" aria-label="产物与浏览器"></aside><button id="mask" data-do="dismiss" aria-label="关闭侧栏"></button></div><dialog id="modal"></dialog><div id="deep" hidden><div><button id="back">返回智然体</button><span>独立案例内的会议草稿请在案例中单独导出</span></div><iframe title="水稻品比会完整案例" sandbox="allow-scripts allow-modals allow-downloads"></iframe></div><div id="msg" role="status"></div>
 <script>
@@ -395,12 +396,12 @@ let ticket=null;const api='https://haiant-lab.jammyeave68.chatgpt.site'
 function review(){
  const local=visited.size?'<details><summary>查看我的个人记录（仅本机）</summary><pre>'+esc(record())+'</pre>'+act('download','保存个人记录')+'</details>':''
  if(sent)return '<section class="panel"><h1>谢谢你的反馈</h1><p>反馈已收到，已计入团队汇总。</p>'+go(-1,'继续体验','primary')+local+'</section>'
- return '<section class="panel"><h1>你最想把哪项用在工作里？</h1><p>已使用 '+visited.size+' / 12 项。任选一项填写即可。</p><label>最想继续试用的任务<select id="fav">'+opts(['暂未选择',...topics.map(x=>x[0])],fav)+'</select></label><div>这次体验容易上手吗？</div>'+choose('score',['暂不评分','1 · 很难','2','3','4','5 · 很容易'])+'<label>哪里有用，哪里还需要改？<textarea id="fb" maxlength="500" placeholder="请勿填写姓名、电话、真实科研资料等信息。">'+esc(feedback)+'</textarea></label><p class="fine">提交后，智然体团队会收到本次浏览的任务名称、首选任务、评分和意见，用于改进体验。反馈存入团队的境外托管数据库。请勿填写个人信息或真实科研资料。个人记录、专家模板和会议草稿不会上传。</p>'+act('send',busy?'正在提交…':'提交反馈','primary')+'<div id="packet" role="status"></div>'+local+'</section>'
+ return '<section class="panel"><h1>这次任务完成了吗？</h1><p>任选一项，帮助我们决定先改哪里。</p>'+trialQuestionsHTML()+'<label>最想继续试用的示例（可选）<select id="fav">'+opts(['暂未选择',...topics.map(x=>x[0])],fav)+'</select></label><div>这次体验容易上手吗？</div>'+choose('score',['暂不评分','1 · 很难','2','3','4','5 · 很容易'])+'<label>哪里有用，哪里还需要改？<textarea id="fb" maxlength="420" placeholder="哪一步卡住了？请勿填写姓名、电话或真实科研资料。">'+esc(feedback)+'</textarea></label><p class="fine">提交后，智然体团队会收到你选择的角色、任务、完成情况、本次浏览的示例名称、首选任务、评分和意见，用于改进体验。反馈存入团队的境外托管数据库。请勿填写个人信息或真实科研资料。个人记录、专家模板和会议草稿不会上传。</p>'+act('send',busy?'正在提交…':'提交反馈','primary')+'<div id="packet" role="status"></div>'+local+'</section>'
 }
 async function submit(){
  if(busy||sent)return
- const payload={ticket,visited:[...visited].map(i=>i+1),favorite:fav||null,rating:val('score')||null,comment:feedback.trim()}
- if(!payload.favorite&&!payload.rating&&!payload.comment){$('packet').textContent='请先选择一项任务、打分或写下意见。';return}
+ const payload={ticket,visited:[...visited].filter(i=>Number.isInteger(i)&&i>=0&&i<12).map(i=>i+1),favorite:fav||null,rating:val('score')||null,comment:surveyMessage()}
+ if(!payload.favorite&&!payload.rating&&!payload.comment){$('packet').textContent='请选择一项、打分或写下意见。';return}
  busy=true;document.querySelectorAll('#fav,#fb').forEach(x=>x.disabled=true)
  let ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000)
  const btn=document.querySelector('[data-act=send]')
@@ -595,7 +596,7 @@ function ask(s,forced=null){
 }
 
 function home(){
- return field+'<div class="start">'+seed+'<h1>今天，想研究什么？</h1>'+project()+compose()+suggest(prompts[sess.scope],true)+liveNote()+'</div>'
+ return field+'<div class="start">'+seed+'<h1>今天，想研究什么？</h1>'+project()+compose()+suggest(prompts[sess.scope],true)+liveNote()+button('trialOpen',ico('Table2')+'核对我的试验表','trialentry')+'</div>'
 }
 function turn(t,j){
  if(t.local)return localTurn(t,j)
@@ -1032,7 +1033,7 @@ async function liveAsk(q,forced){
  const logs=a.evidence.filter(x=>Number.isInteger(x.i)&&x.i>=0&&(x.i<12||x.i>=21&&x.i<=24)).map(x=>({i:x.i,name:skills[x.i],value:x.value}))
  const t={stamp:Date.now(),live:true,model:2,depth:input.depth,p:a.p,q,text:a.text,logs,i:12,trace:logs.map(x=>x.name).join('、')||'通用问答，未调用数据工具'}
  t.extra=evidenceHtml(t)
- logs.forEach(x=>visited.add(x.i));owner.scope=a.p;owner.turns.push(t);owner.art=version;owner.trail=[-1];owner.cursor=0;owner.skill=null;owner.draft='';owner.browser=false;health='up'
+ logs.filter(x=>x.i<12).forEach(x=>visited.add(x.i));owner.scope=a.p;owner.turns.push(t);owner.art=version;owner.trail=[-1];owner.cursor=0;owner.skill=null;owner.draft='';owner.browser=false;health='up'
  }catch(e){
  if(flight?.ctrl===ctrl){if(e.message!=='429')health='down';serviceReason=({'403':'站点拒绝请求','502':'模型推理未完成','503':'中转未在线','404':'请求已过期'})[e.message]||'连接未完成';note(e.message==='429'?'当前排队人数较多，请稍后重试。':serviceReason+'，问题已保留。')}
  }finally{
@@ -1106,6 +1107,8 @@ function invoke(i,s=''){
  openStudio(i,s)
 }
 function matchLocal(s,forced){
+ if(/^(?:核对|检查|分析|导入|上传).{0,8}(?:我的|这张|自己的).{0,4}(?:产量表|试验表|试验数据)/.test(s)&&!s.includes('\n')){trialOpen();return true}
+ if(s.includes('\n')&&/(材料|品种|品系|编号)/.test(s.split('\n')[0])&&/(试点|试验点|地点)/.test(s.split('\n')[0])&&/产量|亩产/.test(s.split('\n')[0])){trialOpen(s.replace(/^\/试验表\s*/,''));sess.draft='';if($('input'))$('input').value='';return true}
  if(forced!==null&&forced!==undefined)return false
  const cmd=registry.find(t=>s.toLowerCase().startsWith(t[3].toLowerCase()))||(/^\/序列分析/.test(s)?byId(13):null)
  if(cmd){
@@ -1431,12 +1434,12 @@ function knowledge(){
  return '<section class="wide">'+pageTitle('知识库','按项目查资料、核对原文和引用出处。',button('searchOwn',ico('Search')+'查原文','primary'))+'<div class="drop" id="drop">'+ico('CloudUpload')+'<div><b>把资料拖到这里</b><p>PDF、Word (.docx)、PPTX、XLSX、CSV、文本和 FASTA · 每份最多 16 MB</p><small>仅在本页解析，刷新后清空。扫描件需先做 OCR。</small></div>'+filePicker('importFiles','选择文件',accepted,true)+'</div><div class="workbtns" style="margin-top:12px">'+extButton(27)+extButton(29)+extButton(28)+'</div><p class="fine" role="status" id="importProgress">'+esc(kbState.message)+'</p><div class="line kbbar"><div class="filters">'+['全部','我的资料','合成示例','材料关联'].map(x=>button('docKind',x,x===kbState.kind?'on':'','data-cat="'+x+'"')).join('')+'</div><input type="search" placeholder="搜索标题、材料编号、正文…" id="docsearch" value="'+esc(kbState.q)+'" aria-label="搜索资料"></div><div class="paper" id="results">'+docsView()+'</div></section>'
 }
 function attachDialog(){
- show('attach','选择项目资料',filePicker('addFile','导入本地文件',accepted,true)+'<p class="fine" id="importProgress">'+esc(kbState.message||'选择一份资料，在对话里查阅原文。文档只在本页解析。')+'</p>'+allDocs().map((d,j)=>task(d.own?'mycite':'cite',d.name,d.parts[0].text.slice(0,60),d.own?j:d.n)).join(''))
+ show('attach','选择项目资料',button('trialOpen','核对试验表','pill')+filePicker('addFile','导入本地文件',accepted,true)+'<p class="fine" id="importProgress">'+esc(kbState.message||'选择一份资料，在对话里查阅原文。文档只在本页解析。')+'</p>'+allDocs().map((d,j)=>task(d.own?'mycite':'cite',d.name,d.parts[0].text.slice(0,60),d.own?j:d.n)).join(''))
 }
 function docOpen(j){
  const d=allDocs()[j]
  if(!d)return
- show('doc',esc(d.name),'<div class="filters">'+item(d.own?'mycite':'cite','引用到对话',d.own?j:d.n,'primary')+(['csv','tsv','xlsx','fasta','fa','fna'].includes(d.type)?item('analyzeDoc','用工具分析',j,'pill'):'')+'</div>'+d.parts.filter(v=>!kbState.q||v.text.toLowerCase().includes(kbState.q.toLowerCase())||d.name.toLowerCase().includes(kbState.q.toLowerCase())).slice(0,100).map(v=>'<div class="quote"><small>'+esc(v.where)+'</small><p>'+esc(v.text)+'</p></div>').join(''),true)
+ show('doc',esc(d.name),'<div class="filters">'+item(d.own?'mycite':'cite','引用到对话',d.own?j:d.n,'primary')+(['csv','tsv','xlsx','fasta','fa','fna'].includes(d.type)?item('analyzeDoc','用工具分析',j,'pill')+(d.own&&['csv','tsv','xlsx'].includes(d.type)?item('trialDoc','核对试验表',j,'pill'):''):'')+'</div>'+d.parts.filter(v=>!kbState.q||v.text.toLowerCase().includes(kbState.q.toLowerCase())||d.name.toLowerCase().includes(kbState.q.toLowerCase())).slice(0,100).map(v=>'<div class="quote"><small>'+esc(v.where)+'</small><p>'+esc(v.text)+'</p></div>').join(''),true)
 }
 
 const todo=[
@@ -1592,7 +1595,7 @@ function workOverview(){
  const p=scopeID(),pool=dossiers.filter(deskVisible),wait=pool.filter(d=>!decided(d)),issues=wait.filter(d=>['rice','rape','register','cross'].includes(d.kind))
  const all=ws.pane==='决策',groups=projects.slice(1).map((_,i)=>workGroup(i+1)).join('')
  const completed=pool.filter(decided).sort((a,b)=>lastRecord(b).at-lastRecord(a).at)
- return `${p&&!all?stagePanel(p):''}<div class="board"><div class="deskstack"><div class="paper workqueue"><div class="line"><h2>等我决策 <em>${wait.length}</em></h2>${all?button('workExport',ico('Download')+'导出记录','smallwork'):button('allDecisions','全部决策 '+ico('ArrowRight'),'smallwork')}</div>${wait.slice(0,all?wait.length:3).map(workLink).join('')||'<p class="fine">没有待决策事项，可以查看已记录的决定或发起新决策。</p>'}</div>
+ return `${p&&!all?stagePanel(p):''}<div class="board"><div class="deskstack">${!all?trialDesk():''}<div class="paper workqueue"><div class="line"><h2>等我决策 <em>${wait.length}</em></h2>${all?button('workExport',ico('Download')+'导出记录','smallwork'):button('allDecisions','全部决策 '+ico('ArrowRight'),'smallwork')}</div>${wait.slice(0,all?wait.length:3).map(workLink).join('')||'<p class="fine">没有待决策事项，可以查看已记录的决定或发起新决策。</p>'}</div>
  ${!p&&!all?`<div class="paper"><div class="line"><h3>进行中的项目</h3>${button('create',ico('Plus')+'新建','smallwork')}</div><div class="projecttiles">${groups}</div></div>`:''}
  ${completed.length?`<div class="paper"><h3>已记录的决定</h3>${completed.slice(0,all?completed.length:2).map(workLink).join('')}</div>`:''}
  ${issues.length&&!all?`<div class="paper"><h3>需要关注</h3>${issues.map(d=>item('decide',ico('CircleAlert')+esc(d.summary)+ico('ChevronRight'),d.key,'alertwork')).join('')}</div>`:''}</div>${workSide()}</div>`
@@ -1983,7 +1986,8 @@ const extraCatalog=[
  ['科研写作','根据决策、分析和出处生成 Word 草稿','知识与协作','/写作','PencilLine','本地导出'],
  ['项目经验','保留依据、人工复核、引用和撤回','知识与协作','/经验','Bookmark','仅本页'],
  ['工具调用记录','核查模型回答、工具结果和来源','知识与协作','/记录','History','本页记录'],
- ['增广试验布置','按材料和区组数量编制种植表','育种科研','/增广','LayoutGrid','本地计算']
+ ['增广试验布置','按材料和区组数量编制种植表','育种科研','/增广','LayoutGrid','本地计算'],
+ ['试验表核对','检查产量表缺测与重复、同点比对照、导出复核单','数据分析','/试验表','Table2','本地计算']
 ]
 extraCatalog.forEach(([name,desc,c,cmd,icon],j)=>{registry.push([name,desc,c,cmd,icon,j+21]);skills.push(name);artTitles.push(name)})
 const publicScopes=new Map()
@@ -2013,6 +2017,7 @@ function extrasRoute(s){
  return -1
 }
 function extensionOpen(i,s=''){
+ if(i===32)return trialOpen(s.includes('\n')?s:'')
  if(i<=23)return previewStat(i,Math.max(0,siteNames.findIndex(n=>s.includes(n))))
  if(i===24){
  const p=scopeID()||1
@@ -2161,6 +2166,7 @@ document.addEventListener('input',e=>{
 })
 
 function integrated(k,n,b){
+ if(trialAction(k,n))return true
  if(extensionAction(k,n,b)||workAction(k,n,b))return true
  const cat=b.dataset.cat,t=sess.turns[n]
  switch(k){
@@ -2237,6 +2243,176 @@ document.addEventListener('keydown',e=>{
  const map={localTerm:'doSearch',groupName:'createGroup',draft:'post'}
  if(map[e.target.id]){e.preventDefault();integrated(map[e.target.id],-1,e.target)}
 })
+
+
+
+// 试验表仅在当前标签页内读取，不进入对话历史或模型请求。
+const trialDemo=['材料,试点,产量,单位,重复','CK,北点,650,公斤/亩,1','CK,南点,610,公斤/亩,1','A01,北点,690,公斤/亩,1','A01,南点,630,公斤/亩,1','A02,北点,715,公斤/亩,1','A02,南点,,公斤/亩,1','A03,北点,712,公斤/亩,1','A03,北点,712,公斤/亩,1','A03,南点,625,公斤/亩,1','A04,北点,681,公斤/亩,1','A04,南点,660,公斤/亩,1'].join('\n')
+const trialBook=new Map()
+let activeTrial=null
+function trialRead(raw){
+ if(!raw||raw.length>1500000)throw Error('请粘贴一张表，最多 150 万个字符。')
+ const cells=parseTable(raw),head=cells.shift().map(x=>x.replace(/\s/g,''))
+ if(new Set(head).size!==head.length||head.includes(''))throw Error('请给每列一个不重复的标题。')
+ const pick=re=>{
+ const matches=head.map((x,i)=>re.test(x)?i:-1).filter(i=>i>=0)
+ if(matches.length>1)throw Error('同类字段存在多列，请只保留一列用于核对：'+matches.map(i=>head[i]).join('、'))
+ return matches[0]??-1
+ }
+ const m=pick(/^(材料|品种|品系|组合|参试材料|材料名称|品种名称|编号|材料编号|品种编号|id|entry|genotype|variety)$/i)
+ const s=pick(/^(试点|试验地点|地点|环境|站点|点位|试验点|site|location)$/i)
+ const y=pick(/^(产量|亩产|单产|平均亩产|折合亩产|yield)(?:[（(].+[）)])?$/i)
+ const u=pick(/^(产量单位|单位|unit)$/i),r=pick(/^(重复|重复号|区组|区组号|rep|block)$/i)
+ if([m,s,y].includes(-1))throw Error('未识别到材料、试点和产量三列。请改列名，一行写一个材料在一个试点的一次观测。')
+ const unit=x=>String(x||'').trim().toLowerCase().replace(/\s/g,'').replace(/kg|千克/g,'公斤').replace(/每亩/g,'/亩').replace(/公顷|hm²|hm2/g,'ha')
+ const yu=unit(head[y].match(/[（(](.+)[）)]/)?.[1])
+ const us=new Set([yu,...cells.map(a=>unit(a[u]))].filter(Boolean))
+ if(us.size>1)throw Error('发现多种产量单位。请按单位拆表，不能直接混算。')
+ const label=[...us][0]||''
+ if(label&&!['公斤/亩','公斤/ha','吨/ha','t/ha','斤/亩'].includes(label))throw Error('无法核实单位。请统一为公斤/亩、斤/亩、公斤/公顷或吨/公顷。')
+ for(const [i,h] of head.entries())if(/年[度份]?|年份|季节|试验编号|试验名|批次|year|season|trait|性状/i.test(h)&&new Set(cells.map(a=>a[i])).size>1)throw Error('「'+h+'」包含多个值，请按同一试验、季节和性状拆表。')
+ const ids=[...new Set(cells.map(a=>a[m]).filter(Boolean))]
+ const sites=[...new Set(cells.map(a=>a[s]).filter(Boolean))]
+ if(!ids.length||!sites.length||ids.length*sites.length>30000||sites.length>100)throw Error('请检查材料和试点。一次最多 100 个试点、3 万个材料与试点组合。')
+ return {cells,head,m,s,y,u,r,label,yu,ids,sites}
+}
+function trialCompute(t,ck,sites,unit){
+ if(!t.ids.includes(ck)||!sites.length||!unit)throw Error('请选择对照、产量单位和至少一个试点。')
+ const groups=new Map(),issues=[],bad=new Set(),key=(id,s)=>JSON.stringify([id,s])
+ const note=(row,id,site,reason)=>{issues.push([row,id,site,reason]);if(id)bad.add(id)}
+ let unresolved=false
+ t.cells.forEach((a,i)=>{
+ const id=a[t.m],site=a[t.s],row=i+2
+ if(!id||!site||a.length>t.head.length){unresolved=true;note(row,id||'',site||'','缺少材料、试点或存在多余列，先修原表');return}
+ if(!sites.includes(site))return
+ const v=a[t.y]||'',rep=t.r>=0?a[t.r]:''
+ if(t.u>=0&&t.label&&!t.yu&&!a[t.u])note(row,id,site,'未填写单位')
+ if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)||!Number.isFinite(+v)||+v>1e8)note(row,id,site,'产量空缺或无效')
+ if(t.r>=0&&!rep)note(row,id,site,'缺重复编号')
+ const k=key(id,site)
+ if(!groups.has(k))groups.set(k,[])
+ groups.get(k).push({v:+v,rep,row})
+ })
+ const rows=t.ids.map(id=>{
+ const proof=[],averages=[]
+ for(const site of sites){
+ const group=groups.get(key(id,site))||[]
+ if(!group.length){note('—',id,site,'缺该试点');continue}
+ const refs=group.map(g=>g.row).join('、')
+ if(group.length>1&&new Set(group.map(g=>g.rep)).size!==group.length)note(refs,id,site,t.r<0?'多次观测未标重复':'重复编号冲突')
+ const avg=group.reduce((n,g)=>n+g.v,0)/group.length
+ averages.push(avg);proof.push(site+'（记录 '+refs+'）')
+ }
+ return {id,avg:bad.has(id)?null:averages.reduce((a,b)=>a+b,0)/sites.length,proof:proof.join('；')}
+ })
+ const base=rows.find(r=>r.id===ck)
+ const hold=unresolved||base.avg===null
+ const ranked=rows.filter(r=>r.id!==ck&&r.avg!==null).sort((a,b)=>b.avg-a.avg)
+ const tableRows=[base,...(hold?rows.filter(r=>r.id!==ck):[...ranked,...rows.filter(r=>r.id!==ck&&r.avg===null)])].map(r=>[r.id,r.avg===null?'待补核':tidy(r.avg),r.id===ck?'对照':hold||r.avg===null?'暂不比较':tidy(r.avg-base.avg),r.proof])
+ const best=ranked.filter(r=>r.avg===ranked[0]?.avg).map(r=>r.id)
+ const summary=hold?'对照不完整或有记录无法归属，暂停比较。':!ranked.length?'暂时没有资料齐全的参试材料。':'可比的 '+ranked.length+' 份中，'+best.slice(0,5).join('、')+(best.length>5?'等 '+best.length+' 份':'')+(best.length>1?'并列':'')+'均产最高，'+tidy(ranked[0].avg)+' '+unit+'。'
+ return {ck,sites,unit,issues,hold,summary,tableRows}
+}
+
+function trialOpen(raw='',source='粘贴数据'){
+ activeTrial={project:scopeID(),raw,source}
+ const recent=trialBook.has(scopeID())?button('trialLast','查看上次核对','pill'):''
+ show('trial','核对我的试验表','<div class="trialbox"><p>同一年度、同一试验的产量表。仅在本页计算，不发送给大模型。试用请用脱敏数据。</p><div class="workbtns">'+filePicker('trialLoad','选择文件','.xlsx,.csv,.tsv')+button('trialDemo','试用带错样表','pill')+recent+'</div><label>或从 Excel 复制含标题的区域<textarea id="trialRaw" rows="6" spellcheck="false" placeholder="材料，试点，产量，单位，重复">'+esc(raw)+'</textarea></label><small>每行一次观测，重复列可选。XLSX 仅读取首张数据表，公式请先转为值。记录号从标题后的第 2 条开始，跳过空白行。</small><p id="trialHint" role="status"></p>'+button('trialParse','核对列名与对照','primary')+'</div>',true)
+ if(raw)trialParse()
+}
+function trialParse(){
+ const a=activeTrial
+ try{
+ a.raw=$('trialRaw').value
+ const t=a.t=trialRead(a.raw),def=t.ids.findIndex(v=>/^(CK|对照)$/i.test(v))
+ const sel=t.label?'<b>'+esc(t.label)+'</b>':'<select id="trialUnit">'+opts(['请选择原表单位','公斤/亩','斤/亩','公斤/公顷','吨/公顷'],0)+'</select>'
+ show('trial','确认比较范围','<div class="trialbox"><small>'+esc(a.source)+' · '+t.cells.length+' 条观测 · '+t.ids.length+' 份材料（含对照）</small><p>'+esc(t.head[t.m])+' × '+esc(t.head[t.s])+' · '+esc(t.head[t.y])+(t.r>=0?' · '+esc(t.head[t.r]):' · 无重复列')+'</p><label>对照材料<select id="trialCK">'+opts(['选择对照',...t.ids.map(esc)],def+1)+'</select></label><label>产量单位　'+sel+'</label><p>纳入比较的试点</p><div class="trialSites">'+t.sites.map((x,i)=>'<label><input type="checkbox" value="'+i+'" checked> '+esc(x)+'</label>').join('')+'</div><p class="fine">先对同一试点的不同重复求均值，再对选定试点等权平均。缺测不补零，冲突不自动去重。只作描述性比较，不能判定差异显著或直接淘汰。</p><p role="status" id="trialHint"></p><div class="workbtns">'+button('trialRun','核对并比较','primary')+button('trialBack','修改原表','pill')+'</div></div>',true)
+ }catch(e){$('trialHint').textContent=e.message}
+}
+const trialCols=['材料','选点均产','较对照增减','试点与记录号'],issueCols=['记录号','材料','试点','需核实']
+function trialResult(){
+ const {res:r,source,task}=activeTrial
+ const safeRows=rows=>rows.slice(0,60).map(row=>row.map(x=>esc(String(x))))
+ const issues=r.issues.length?'<details '+(r.hold?'open':'')+'><summary>'+r.issues.length+' 项需核实，查看记录号</summary>'+table(issueCols,safeRows(r.issues))+'</details>':'<p>在所选范围内未发现缺测或重复编号冲突。</p>'
+ show('trial','试验表核对结果','<div class="trialbox"><small>'+esc(source)+' · '+esc(r.sites.join('、'))+' · '+esc(r.unit)+' · 对照 '+esc(r.ck)+'</small><h3>'+esc(r.summary)+'</h3>'+issues+table(trialCols,safeRows(r.tableRows))+'<p class="fine">试点等权，仅描述统计。记录号对应导入后的非空记录。每表预览前 60 条，导出含完整清单。</p><label>下一步交给谁，核对什么？<textarea id="trialTask" maxlength="320" rows="2">'+esc(task)+'</textarea></label><div class="workbtns">'+button('trialSave','放入工作台','primary')+button('trialCSV','导出复核单','pill')+button('trialSites','更换试点','pill')+button('trialBack','修正原表','pill')+button('trialFeedback','反馈这一步','pill')+'</div><p class="fine">工作台只保留本项目最近一次核对，刷新后清空。交接前请导出，文件不自动发送。</p></div>',true)
+}
+function trialExport(a){
+ const r=a.res
+ workCSV('试验表复核单',[['来源',a.source],['对照',r.ck],['单位',r.unit],['试点',r.sites.join('、')],['方法','试点内重复取均值，选点等权，缺测及冲突不参与比较，仅描述统计。记录号按导入的非空记录计数，标题为第 1 条'],['核对结论',r.summary],['下一步',a.task],[],trialCols,...r.tableRows,[],issueCols,...r.issues])
+}
+function trialDesk(){
+ const a=trialBook.get(scopeID())
+ return '<div class="paper trialdesk"><div class="line"><h3>我的试验表</h3>'+button('trialOpen',a?'换一张表':'导入核对','smallwork')+'</div>'+(a?'<p>'+esc(a.res.summary)+'</p><p>待核 '+a.res.issues.length+' 项 · '+esc(a.task)+'</p><div class="workbtns">'+button('trialLast','继续复核','primary')+button('trialOut','导出复核单','pill')+button('trialClear','移除记录','pill')+'</div>':'<small>核对缺测和重复，按试点比较材料与对照。仅本页可见。</small>')+'</div>'
+}
+function trialAction(k,n){
+ if(!k.startsWith('trial'))return false
+ if(k==='trialOpen'){trialOpen();return true}
+ if(k==='trialDoc'){
+ const d=allDocs()[n]
+ if(d?.own)trialOpen(asRaw(d),d.name)
+ return true
+ }
+ if(k==='trialClear'){show('trialRemove','移除这份核对记录？','<p>移除后无法恢复。原始文件不受影响。</p>'+button('trialRemove','确认移除','primary')+' '+button('close','取消','pill'));return true}
+ if(k==='trialRemove'){trialBook.delete(scopeID());activeTrial=null;hide();render();return true}
+ if(k==='trialOut'){trialExport(trialBook.get(scopeID()));return true}
+ if(k==='trialLast'){activeTrial={...trialBook.get(scopeID())};trialResult();return true}
+ const a=activeTrial
+ if(!a||a.project!==scopeID())return true
+ if($('trialTask'))a.task=$('trialTask').value
+ if(k==='trialDemo')trialOpen(trialDemo,'合成练习表')
+ if(k==='trialBack'){trialOpen();activeTrial.source=a.source+' · 修订';$('trialRaw').value=a.raw}
+ if(k==='trialParse')trialParse()
+ if(k==='trialRun'){
+ try{
+ const ck=a.t.ids[$('trialCK').selectedIndex-1],sites=Array.from(document.querySelectorAll('.trialSites input:checked'),x=>a.t.sites[+x.value])
+ const u=$('trialUnit')
+ a.res=trialCompute(a.t,ck,sites,a.t.label||(u?.selectedIndex?u.selectedOptions[0].textContent:''))
+ if(a.task===undefined)a.task=a.res.issues.length?'请试验员按复核单回查原始记录，核实后再比较。':'请项目负责人复核试点范围和对照，再确定复验安排。'
+ trialResult()
+ }catch(e){$('trialHint').textContent=e.message}
+ }
+ if(k==='trialSites'){
+ const r=a.res,task=a.task
+ trialOpen(a.raw,a.source)
+ activeTrial.task=task
+ $('trialCK').selectedIndex=a.t.ids.indexOf(r.ck)+1
+ if($('trialUnit'))$('trialUnit').selectedIndex=Array.from($('trialUnit').options).findIndex(o=>o.textContent===r.unit)
+ document.querySelectorAll('.trialSites input').forEach(x=>x.checked=r.sites.includes(a.t.sites[+x.value]))
+ }
+ if(k==='trialCSV')trialExport(a)
+ if(k==='trialSave'&&trialBook.has(a.project)){
+ show('trialReplace','更新工作台记录','<p>现有记录将被本次结果替换。需要保留旧版时先导出。</p><div class="workbtns">'+button('trialReplace','确认替换','primary')+button('trialOut','导出旧版','pill')+button('trialCancel','返回','pill')+'</div>')
+ return true
+ }
+ if(k==='trialCancel'){trialResult();return true}
+ if(k==='trialSave'||k==='trialReplace'){trialBook.set(a.project,{...a});hide();tab=1;opened=null;ws.pane='概览';render()}
+ if(k==='trialFeedback'){trialSurvey.job=1;hide();cur=12;tab=4;render()}
+ return true
+}
+document.addEventListener('change',async e=>{
+ if(e.target.id!=='trialLoad'||!e.target.files?.length)return
+ const a=activeTrial,field=$('trialRaw')
+ $('trialHint').textContent='正在本页读取…'
+ try{
+ const d=await readLocal(e.target.files[0])
+ if(activeTrial!==a||$('trialRaw')!==field||a.project!==scopeID())return
+ field.value=asRaw(d);a.source=d.name;trialParse()
+ }catch(err){if(activeTrial===a&&$('trialHint'))$('trialHint').textContent=err.message}
+})
+const trialSurvey={role:0,job:0,outcome:0}
+const trialQuestions=[
+ ['role','你主要做什么？',['不选择','育种科研','种企研发或管理','田间试验','其他']],
+ ['job','刚才想完成哪件事？',['不选择','核对自己的试验表','筛选与复验','查资料与写报告','田间记录与协作','自由提问','其他任务']],
+ ['outcome','结果怎样？',['不选择','独立完成','需要帮助','没能完成','只看了示例']]
+]
+function trialQuestionsHTML(){
+ return '<div class="trialbox">'+trialQuestions.map(([key,q,items])=>'<label>'+q+'<select data-survey="'+key+'">'+opts(items,trialSurvey[key])+'</select></label>').join('')+'</div>'
+}
+document.addEventListener('change',e=>{const k=e.target.dataset.survey;if(k&&Object.hasOwn(trialSurvey,k))trialSurvey[k]=e.target.selectedIndex})
+function surveyMessage(){
+ return (Object.values(trialSurvey).some(Boolean)?'【任务反馈】'+trialQuestions.map(([k,,a])=>a[trialSurvey[k]]).join(' · ')+'\n':'')+feedback.trim()
+}
+
 
 
 render()
