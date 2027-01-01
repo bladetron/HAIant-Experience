@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>智然体 · 反馈连接检查</title><style>body{max-width:540px;margin:8vh auto;padding:24px;color:#174d3c;font:17px/1.7 system-ui}a{color:inherit}#result{background:#ecf5ee;padding:18px;border-radius:14px}</style><h1>反馈连接检查</h1><p id="result">正在核对反馈服务…</p><p>只测试凭证和空表单校验，不写入体验意见。检测结果仅对当前设备和网络有效。</p><a href="./">返回育种科研体验馆</a>
+<script>
+(async()=>{
+ const base='https://haiant-lab.jammyeave68.chatgpt.site',out=document.getElementById('result')
+ const timer=setTimeout(()=>{out.textContent='连接超时，仍可使用体验馆。'},12000)
+ try{
+ const a=await fetch(base+'/api/ticket',{credentials:'omit',cache:'no-store'})
+ if(!a.ok)throw Error('无法取得凭证')
+ const {ticket}=await a.json()
+ if(!ticket)throw Error('未收到凭证')
+ const b=await fetch(base+'/api/feedback',{credentials:'omit',method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket,comment:'',favorite:null,rating:null,visited:[]})})
+ if(b.status!==400||(await b.json()).ok!==false)throw Error('反馈校验未返回预期状态')
+ out.textContent='反馈服务已连接，凭证与空表单校验正常。'
+ }catch{out.textContent='当前网络无法完成反馈连接检查。仍可体验全部展项，提交失败时可复制意见。'}
+ finally{clearTimeout(timer)}
+})()
+</script></html>
